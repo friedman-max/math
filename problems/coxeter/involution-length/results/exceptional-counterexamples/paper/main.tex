@@ -13,7 +13,15 @@
 \definecolor{waveA}{RGB}{24,62,90}
 \definecolor{waveB}{RGB}{210,120,30}
 
-\newfontfamily\leanfont{Menlo}
+\IfFontExistsTF{Menlo}{%
+  \newfontfamily\leanfont{Menlo}%
+}{%
+  \IfFontExistsTF{DejaVu Sans Mono}{%
+    \newfontfamily\leanfont{DejaVu Sans Mono}%
+  }{%
+    \newcommand{\leanfont}{\ttfamily}%
+  }%
+}
 \newunicodechar{ℓ}{\ensuremath{\ell}}
 \newunicodechar{⊢}{\ensuremath{\vdash}}
 
@@ -53,7 +61,7 @@
 \maketitle
 
 \begin{abstract}
-Hart and Rowley (\href{https://arxiv.org/abs/2502.00777}{arXiv:2502.00777v1}, February 2025) conjectured that every non-identity element $w$ of a finite Coxeter group $W$ possesses a unique involution prefix of maximal length (Conjecture~1.2, the \emph{ancestor property}), and that the length $\ilen(w)$ of the resulting canonical ancestor decomposition satisfies $\ilen(w) \le \rank(W)$ (Conjecture~1.3). We disprove Conjecture~1.3 in every non-classical irreducible finite Coxeter group tested: $H_3$, $F_4$, $H_4$, $E_6$, $E_7$ (exhaustively), and $E_8$ (explicit witness). The smallest counterexample occurs in $H_3$ ($\rank = 3$, $|W| = 120$), where $w = s_2 s_1 s_3 s_2 s_3 s_2 s_1$ has unique ancestor decomposition $(s_2 s_1 s_3 s_2)(s_3)(s_2)(s_1)$ and $\ilen(w) = 4 > 3$. We give a short, completely hand-checkable proof of this minimal counterexample, and a standalone machine-checked formalization in Lean~4.37.1 with zero Mathlib dependencies, zero \file{sorry}, and zero \file{native\_decide}. Four of the failing groups ($H_3$, $F_4$, $H_4$, $E_6$) have order below $100{,}000$, directly contradicting the paper's Magma verification claim. We also refute the paper's Section~3 suspicion that $\ilen(w) = \ilen(w^{-1})$, which already fails in $A_3 = S_4$, and show in $H_4$ that Conjecture~1.3 fails simultaneously under both prefix and suffix conventions (with maximum ratio $\ilen(w)/\rank(W) = 7/4 = 1.75$). Across $13{,}212{,}606$ distinct elements exhaustively checked (including $A_2$--$A_9$, $B_3$--$B_7$, and $D_4$--$D_8$), Conjecture~1.2 has zero failures and Conjecture~1.3 has zero failures in types $A$, $B$, and $D$. Finally, we identify two distinct structural mechanisms---braid-blocking by an interior edge of label $m \ge 4$, and simply-laced branching bipartite waves---and state open questions.
+Hart and Rowley (\href{https://arxiv.org/abs/2502.00777}{arXiv:2502.00777v1}, February 2025) conjectured that every non-identity element $w$ of a finite Coxeter group $W$ possesses a unique involution prefix of maximal length (Conjecture~1.2, the \emph{ancestor property}), and that the length $\ilen(w)$ of the resulting canonical ancestor decomposition satisfies $\ilen(w) \le \rank(W)$ (Conjecture~1.3). We disprove Conjecture~1.3 in six irreducible finite Coxeter groups: $H_3$, $F_4$, $H_4$, $E_6$, $E_7$ (exhaustively), and $E_8$ (explicit witness). The smallest counterexample occurs in $H_3$ ($\rank = 3$, $|W| = 120$), where $w = s_2 s_1 s_3 s_2 s_3 s_2 s_1$ has unique ancestor decomposition $(s_2 s_1 s_3 s_2)(s_3)(s_2)(s_1)$ and $\ilen(w) = 4 > 3$. We give a short, completely hand-checkable proof of this minimal counterexample, and a standalone machine-checked formalization in Lean~4.37.1 with zero Mathlib dependencies, zero \file{sorry}, and zero \file{native\_decide}. Four of the failing groups ($H_3$, $F_4$, $H_4$, $E_6$) have order below $100{,}000$, directly contradicting the paper's Magma verification claim. We also refute the paper's Section~3 suspicion that $\ilen(w) = \ilen(w^{-1})$, which already fails in $A_3 = S_4$, and show in $H_4$ that Conjecture~1.3 fails simultaneously under both prefix and suffix conventions (with maximum ratio $\ilen(w)/\rank(W) = 7/4 = 1.75$). Across $13{,}212{,}606$ distinct elements exhaustively checked (including $A_2$--$A_9$, $B_3$--$B_7$, and $D_4$--$D_8$), Conjecture~1.2 has zero failures and Conjecture~1.3 has zero failures in types $A$, $B$, and $D$. Finally, we identify two distinct structural mechanisms---braid-blocking by an interior edge of label $m \ge 4$, and simply-laced branching bipartite waves---and state open questions.
 \end{abstract}
 
 \noindent\textbf{Keywords:} finite Coxeter groups, involution prefixes, weak Bruhat order, ancestor decomposition, counterexample, Lean~4 formalization.\\
@@ -70,7 +78,7 @@ The purpose of this paper is to give a complete, rigorous resolution of Conjectu
   \item \textbf{Formal verification in Lean~4 (Section~\ref{sec:lean}).} The abstract Coxeter group $W(H_3)$ presented by generators and relations, the isomorphism $W(H_3) \simeq \mathrm{Fin}\,120$ via a 396-step braid-rewrite certificate, the ancestor property on all $119$ non-identity elements, the exact minimal counterexample, the complete classification of all $3$ failures in $H_3$, and the suffix mismatch $\ilen(w) \ne \ilen(w^{-1})$ are all kernel-checked in Lean~4.37.1 (\file{HartRowleyH3.lean}) with zero Mathlib, zero \file{sorry}, and zero \file{native\_decide}. The full verbatim Lean source appears in Appendix~\ref{app:lean}.
   \item \textbf{Scope of failures across exceptional and classical types (Section~\ref{sec:comp}).} Exhaustive checks over $13{,}212{,}606$ distinct elements establish failures of Conjecture~1.3 in $H_3$ ($3/120$), $F_4$ ($50/1{,}152$), $H_4$ ($1{,}746/14{,}400$), $E_6$ ($160/51{,}840$), and $E_7$ ($10{,}997/2{,}903{,}040$), plus an explicit witness in $E_8$ with $\ell(w)=18$ and $\ilen(w)=11 > 8$. In $H_4$, $190$ elements violate the bound under \emph{both} prefix and suffix conventions simultaneously, and six elements attain $\ilen(w)=7$ (ratio $7/4 = 1.75$). In contrast, Conjecture~1.2 has zero failures across all $13{,}212{,}606$ elements, and Conjecture~1.3 has zero failures across $A_2$--$A_9$, $B_3$--$B_7$, and $D_4$--$D_8$.
   \item \textbf{Disproof of the Magma claim and suffix suspicion.} Four failing groups ($H_3, F_4, H_4, E_6$) have order strictly below $100{,}000$, directly contradicting Section~3 of \cite{HR}. The suspicion $\ilen(w) = \ilen(w^{-1})$ fails already in $A_3 = S_4$ ($4/24$ mismatches), with a gap of $5$ occurring in $H_4$ ($\ilen(w)=7$ vs.\ $\ilen(w^{-1})=2$).
-  \item \textbf{Structural mechanisms (Section~\ref{sec:mech}).} We isolate two distinct geometric mechanisms behind the failures---braid-blocking by an interior edge of label $m \ge 4$ (types $H_3, F_4, H_4$) and simply-laced branching bipartite waves (types $E_6, E_7, E_8$)---and explain why classical types $A_n, B_n, D_n$ avoid both.
+  \item \textbf{Structural mechanisms (Section~\ref{sec:mech}).} We isolate two distinct geometric mechanisms behind the failures---braid-blocking by an interior edge of label $m \ge 4$ (types $H_3, F_4, H_4$) and simply-laced branching bipartite waves (types $E_6, E_7, E_8$)---and compare them with the classical types $A_n, B_n, D_n$, where we found no failures. Whether the bound holds for all classical groups remains open (Section~\ref{sec:open}).
 \end{enumerate}
 
 \section{Definitions and verbatim conjectures}\label{sec:defs}
@@ -224,7 +232,7 @@ so $\ilen(w^{-1}) = 3 \neq 4 = \ilen(w)$.
 \end{proof}
 
 \section{Computational results across finite Coxeter groups}\label{sec:comp}
-Beyond the hand-checkable proof for $H_3$, we carried out exhaustive C searches across all finite irreducible Coxeter groups up to $E_7$ (except $A_n$ for $n\ge 10$, $B_n$ for $n\ge 8$, $D_n$ for $n\ge 9$, and $E_8$), totaling \textbf{13,212,606} distinct elements (excluding the duplicate $D_3 \cong A_3$ cross-check). Every counterexample in $H_3, F_4, H_4, E_6, E_7$, and the targeted witness in $E_8$, was independently re-verified from scratch in Python using exact arithmetic only (\file{fractions.Fraction} orthogonal reflection matrices for $F_4, E_6, E_7, E_8$, exact $\Zphi$ matrices for $H_3, H_4$, and an additional explicit 3D icosahedral $\mathbb{R}^3$ SymPy representation for $H_3$), checking every Coxeter relation and exact order $m_{ij}$, orthogonality, positive-root inversion lengths, complete BFS enumeration of $[1, w_k]$, uniqueness $|A(w_k)|=1$, product equality, and length additivity.
+Beyond the hand-checkable proof for $H_3$, we carried out exhaustive computer searches across all finite irreducible Coxeter groups up to $E_7$ (except $A_n$ for $n\ge 10$, $B_n$ for $n\ge 8$, $D_n$ for $n\ge 9$, and $E_8$), totaling \textbf{13,212,606} distinct elements (excluding the duplicate $D_3 \cong A_3$ cross-check). The accompanying program \file{paper/exhaustive.cpp} recomputes every exhaustively searched row of Tables~\ref{tab:master} and~\ref{tab:hist} in exact integer or $\Zphi$ arithmetic and compares each entry with the published value. Separately, \file{paper/check.py} audits $H_3$, $F_4$, and $H_4$ exhaustively and verifies every witness in Table~\ref{tab:witnesses}, including the one in $E_8$, from scratch in Python using exact arithmetic only (\file{fractions.Fraction} orthogonal reflection matrices for $F_4, E_6, E_7, E_8$, exact $\Zphi$ matrices for $H_3, H_4$, and an additional explicit 3D icosahedral $\mathbb{R}^3$ SymPy representation for $H_3$), checking every Coxeter relation and exact order $m_{ij}$, orthogonality, positive-root inversion lengths, complete BFS enumeration of $[1, w_k]$, uniqueness $|A(w_k)|=1$, product equality, and length additivity.
 
 \medskip\noindent\textbf{Generator labeling.}
 Following Bourbaki conventions:
@@ -270,14 +278,14 @@ $D_8$ & 8 & 5{,}160{,}960 & 17{,}039 & 0 & 0 & 7 & 0.875 & --- & 3{,}539{,}724 &
 $\mathbf{H_3}$ & 3 & 120 & 31 & 0 & \textbf{3} & \textbf{4} & \textbf{1.333} & 7 & 44 & 0\\
 $\mathbf{F_4}$ & 4 & 1{,}152 & 139 & 0 & \textbf{50} & \textbf{5} & \textbf{1.250} & 7 & 624 & 0\\
 $\mathbf{H_4}$ & 4 & 14{,}400 & 571 & 0 & \textbf{1{,}746} & \textbf{7} & \textbf{1.750} & 8 & 9{,}470 & \textbf{190}\\
-$\mathbf{E_6}$ & 6 & 51{,}840 & 891 & 0 & \textbf{160} & \textbf{8} & \textbf{1.333} & 11 & 36{,}448 & n.r.\\
-$\mathbf{E_7}$ & 7 & 2{,}903{,}040 & 10{,}207 & 0 & \textbf{10{,}997} & \textbf{9} & \textbf{1.286} & 12 & n.r. & n.r.\\
+$\mathbf{E_6}$ & 6 & 51{,}840 & 891 & 0 & \textbf{160} & \textbf{8} & \textbf{1.333} & 11 & 36{,}448 & 0\\
+$\mathbf{E_7}$ & 7 & 2{,}903{,}040 & 10{,}207 & 0 & \textbf{10{,}997} & \textbf{9} & \textbf{1.286} & 12 & 2{,}118{,}710 & \textbf{90}\\
 $\mathbf{E_8}^{\S}$ & 8 & $696{,}729{,}600$ & --- & --- & witness & $\ge\!\mathbf{11}$ & $\ge\!\mathbf{1.375}$ & $\le\!18$ & --- & ---\\
 \bottomrule
 \end{tabular}
 
 \smallskip\footnotesize
-$^{\dagger}$Number of involutions excluding the identity. $^{\ddagger}$Cross-check ($D_3 \cong A_3$, omitted from the distinct total). $^{\S}$Targeted exact $\mathbb{Q}^8$ witness only; $E_8$ was not exhaustively searched. ``n.r.'' = not run.
+$^{\dagger}$Number of involutions excluding the identity. $^{\ddagger}$Cross-check ($D_3 \cong A_3$, omitted from the distinct total). $^{\S}$Targeted exact $\mathbb{Q}^8$ witness only; $E_8$ was not exhaustively searched.
 \end{table}
 
 \paragraph{Involution-length histograms.}
@@ -303,15 +311,15 @@ $E_7$ (7) & 10{,}207 & 139{,}442 & 531{,}987 & 919{,}660 & 802{,}863 & 385{,}355
 \paragraph{Failure of the suffix-$\ilen$ suspicion.}
 Hart and Rowley's suspicion that $\ilen(w) = \ilen(w^{-1})$ fails in every non-dihedral irreducible finite Coxeter group tested, starting at $A_3 = S_4$ ($4$ of $24$ elements). Explicitly, in $A_3 = S_4$ with $w = s_1 s_2 s_3 s_2$ (one-line permutation $[2,4,3,1]$, $\ell = 4$), we have $w = s_3 s_1 s_2 s_3$ so its unique ancestor decomposition is $(s_3 s_1)(s_2)(s_3)$ giving $\ilen(w) = 3$, whereas $w^{-1} = s_2 s_3 s_2 s_1$ (one-line $[4,1,3,2]$) decomposes as $(s_2 s_3 s_2)(s_1)$, giving $\ilen(w^{-1}) = 2$. In $H_4$, the maximal-$\ilen$ witness of length $20$ (Appendix~\ref{app:witnesses}) achieves $\ilen(w) = 7$ versus $\ilen(w^{-1}) = 2$---a gap of $5$.
 
-\paragraph{Both-sided failures in $H_4$ and extreme witnesses.}
-In $H_3$ and $F_4$, no single element simultaneously satisfies $\ilen(w) > \rank(W)$ and $\ilen(w^{-1}) > \rank(W)$ (though of course $w^{-1}$ fails the suffix convention whenever $w$ fails the prefix convention). In $H_4$, however, \textbf{190} of the $1{,}746$ failing elements satisfy \emph{both} $\ilen(w) > 4$ and $\ilen(w^{-1}) > 4$. The minimal length for a both-sided failure is $\ell = 14$, achieved for example by
+\paragraph{Both-sided failures and extreme witnesses.}
+In $H_3$, $F_4$, and $E_6$, no single element simultaneously satisfies $\ilen(w) > \rank(W)$ and $\ilen(w^{-1}) > \rank(W)$ (though of course $w^{-1}$ fails the suffix convention whenever $w$ fails the prefix convention). In $E_7$, $90$ of the $10{,}997$ failing elements do. In $H_4$, \textbf{190} of the $1{,}746$ failing elements satisfy \emph{both} $\ilen(w) > 4$ and $\ilen(w^{-1}) > 4$. The minimal length for a both-sided failure in $H_4$ is $\ell = 14$, achieved for example by
 \[
   w = [4,1,2,3,4,2,3,4,1,2,3,4,3,2] \qquad (\ilen(w) = 5,\; \ilen(w^{-1}) = 5).
 \]
-Furthermore, all six elements of $H_4$ with $\ilen(w) = 7$ have lengths $20, 27, 28, 31, 32, 32$ and suffix involution lengths in $\{2, 3, 4\}$. Five share the identical six-factor tail $(42342)(31)(42)(343)(2)(1)$, while the length-$27$ element ends in the lifted $H_3$ failure $(3423)(4)(3)(2)(1)$. Complete factorizations for all featured witnesses appear in Appendix~\ref{app:witnesses}.
+Furthermore, all six elements of $H_4$ with $\ilen(w) = 7$ have lengths $20, 27, 28, 31, 32, 32$ and suffix involution lengths in $\{2, 3, 4\}$. Four of them, of lengths $20, 31, 32, 32$, share the identical six-factor tail $(42342)(31)(42)(343)(2)(1)$. The length-$28$ element has $(42342342)$ in place of $(42342)$ and the same last five factors, while the length-$27$ element ends in the lifted $H_3$ failure $(3423)(4)(3)(2)(1)$. Complete factorizations for all featured witnesses appear in Appendix~\ref{app:witnesses}.
 
 \paragraph{Contradiction with the Magma claim.}
-Among the groups of order $< 100{,}000$ explicitly listed in Section~3 of \cite{HR} as verified in Magma, four ($H_3, F_4, H_4, E_6$) contain counterexamples to Conjecture~1.3 (and all six non-dihedral groups in that list---adding $A_3$--$A_7$, $B_3$--$B_6$, $D_4$--$D_6$---exhibit suffix mismatches).
+Among the groups of order $< 100{,}000$ explicitly listed in Section~3 of \cite{HR} as verified in Magma, four ($H_3, F_4, H_4, E_6$) contain counterexamples to Conjecture~1.3 (and all $16$ groups in that list---these four together with $A_3$--$A_7$, $B_3$--$B_6$, and $D_4$--$D_6$---exhibit suffix mismatches).
 
 \section{Structural analysis: two failure mechanisms}\label{sec:mech}
 Remarkably, every minimal or wave-type counterexample we found exploits one of two distinct mechanisms that keep the maximal involution prefix artificially short across a \emph{bipartite-wave} prefix followed by a \emph{Coxeter-like tail}. Both are illustrated in Figure~\ref{fig:diagrams}.
@@ -502,7 +510,7 @@ Using the pinned toolchain \file{leanprover/lean4:v4.37.1} in \file{lean/lean-to
 \end{Verbatim}
 
 \paragraph{Acknowledgments and research disclosure.}
-AI coding and reasoning assistants were used extensively for conjecture screening, exhaustive C and exact-arithmetic Python verification, independent auditing, Lean~4 formalization, and manuscript drafting. All key claims for $H_3$ are kernel-verified in Lean~4.37.1 without Mathlib or \file{native\_decide}, and all reported counterexamples across $H_3, F_4, H_4, E_6, E_7, E_8$ were independently re-verified from scratch using exact arithmetic (\file{paper/check.py}). The source files, Lean formalization, and reproduction scripts accompany this manuscript in the \href{https://github.com/friedman-max/math}{repository}.
+AI coding and reasoning assistants were used extensively for conjecture screening, exhaustive C/C++ and exact-arithmetic Python verification, independent auditing, Lean~4 formalization, and manuscript drafting. All key claims for $H_3$ are kernel-verified in Lean~4.37.1 without Mathlib or \file{native\_decide}, every witness in Table~\ref{tab:witnesses} is verified in exact arithmetic by \file{paper/check.py}, and the exhaustive counts are reproduced by \file{paper/exhaustive.cpp}. The source files, Lean formalization, and reproduction scripts accompany this manuscript in the \href{https://github.com/friedman-max/math}{repository}.
 
 \begin{thebibliography}{9}
 \bibitem{BB}

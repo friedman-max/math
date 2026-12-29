@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """
-Completely independent from-scratch verification of Hart & Rowley (arXiv:2502.00777)
-Conjecture 1.2 and Conjecture 1.3 counterexamples in H_3, F_4, H_4, E_6, E_7.
+From-scratch verification of the counterexamples to Hart & Rowley (arXiv:2502.00777)
+Conjecture 1.3 listed in the paper's witness table, in H_3, F_4, H_4, E_6, E_7, E_8.
 
-Does NOT import or read roots_*.h or any existing script.
+Requires Python 3.10+ and SymPy (pip install sympy).
+
+H_3, F_4 and H_4 are also audited exhaustively here. The exhaustive counts for the
+other groups are reproduced by exhaustive.cpp. E_8 is checked at one witness only.
+
 Uses exact arithmetic only:
-  - fractions.Fraction for F_4, E_6, E_7 (explicit Euclidean reflection matrices)
+  - fractions.Fraction for F_4, E_6, E_7, E_8 (explicit Euclidean reflection matrices)
   - exact Z[phi] (a + b*phi, phi^2 = 1 + phi) for H_3, H_4
   - additional cross-check of H_3 using explicit 3D icosahedral reflection matrices in R^3 over Q(sqrt(5))!
 """
@@ -237,11 +241,11 @@ def mat_inv_via_word(word_1idx, S, zero, one):
     return eval_word(S, list(reversed(word_1idx)), zero, one)
 
 def verify_element_from_scratch(name, word_1idx, S, simples, pos_roots, is_pos_root, zero, one,
-                                  expected_ilen=None, expected_decomp=None, check_suffix=False):
+                                  expected_ilen=None, expected_decomp=None, expected_suffix_ilen=None):
     """
     Independently verify the FULL ancestor decomposition of w (given by word_1idx)
     by enumerating the ENTIRE right-weak interval [1, w] (prefixes) using exact matrices.
-    If check_suffix=True, also compute the suffix decomposition by running on w^{-1}.
+    If expected_suffix_ilen is given, also decompose w^{-1} and compare its length.
     """
     W = eval_word(S, word_1idx, zero, one)
     w_len = coxeter_len(W, pos_roots, is_pos_root, zero)
@@ -314,12 +318,14 @@ def verify_element_from_scratch(name, word_1idx, S, simples, pos_roots, is_pos_r
     if expected_ilen is not None:
         assert ilen == expected_ilen, f"{label}: expected ilen {expected_ilen}, got {ilen}"
     if expected_decomp is not None:
+        assert len(chain) == len(expected_decomp), f"{label}: decomposition length mismatch"
         for k, ((aw, al, *_), exp_w) in enumerate(zip(chain, expected_decomp), 1):
             exp_mat = eval_word(S, exp_w, zero, one)
             assert eval_word(S, aw, zero, one) == exp_mat, f"{label}: a_{k} mismatch {aw} vs {exp_w}"
-    if check_suffix:
+    if expected_suffix_ilen is not None:
         Winv = mat_inv_via_word(word_1idx, S, zero, one)
         schain = decompose(Winv, label + " [suffix/w^-1]")
+        assert len(schain) == expected_suffix_ilen, f"{label}: expected suffix ilen {expected_suffix_ilen}, got {len(schain)}"
         print(f"  SUFFIX (w^-1={list(reversed(word_1idx))}): suffix_ilen={len(schain)}")
         for k, (aw, al, int_sz, ninv, rl) in enumerate(schain, 1):
             print(f"    s_{k} (len={al:2d}) = {aw}   [|[1,v_{k}]|={int_sz}, #inv={ninv}, rem_len={rl}]")
@@ -470,7 +476,15 @@ def main():
     verify_element_from_scratch("H_3", [2,3,1,2,3,2,1], *H3,
                                 expected_ilen=4,
                                 expected_decomp=[[2,3,1,2],[3],[2],[1]],
-                                check_suffix=True)
+                                expected_suffix_ilen=3)
+    verify_element_from_scratch("H_3", [2,3,2,3,1,2,3], *H3,
+                                expected_ilen=4,
+                                expected_decomp=[[2,3,2],[3,1],[2],[3]],
+                                expected_suffix_ilen=2)
+    verify_element_from_scratch("H_3", [2,3,2,3,2,1,2,3], *H3,
+                                expected_ilen=4,
+                                expected_decomp=[[2,3,2,3,2],[1],[2],[3]],
+                                expected_suffix_ilen=3)
     full_group_audit("H_3", *H3)
     check_H3_explicit_R3()
 
@@ -487,7 +501,11 @@ def main():
     verify_element_from_scratch("F_4", [3,4,1,2,3,2,1], *F4,
                                 expected_ilen=5,
                                 expected_decomp=[[3,1],[4,2],[3],[2],[1]],
-                                check_suffix=True)
+                                expected_suffix_ilen=3)
+    verify_element_from_scratch("F_4", [4,2,3,1,2,3,4], *F4,
+                                expected_ilen=5,
+                                expected_decomp=[[4,2],[3,1],[2],[3],[4]],
+                                expected_suffix_ilen=3)
     full_group_audit("F_4", *F4)
 
     # --- H_4: 1 - 2 - 3 =(5)= 4 ---
@@ -496,11 +514,15 @@ def main():
     verify_element_from_scratch("H_4", [3,4,2,3,4,3,2,1], *H4,
                                 expected_ilen=5,
                                 expected_decomp=[[3,4,2,3],[4],[3],[2],[1]],
-                                check_suffix=True)
+                                expected_suffix_ilen=4)
     verify_element_from_scratch("H_4", [3,4,1,2,3,4,1,2,3,4,2,3,4,1,2,3,4,3,2,1], *H4,
                                 expected_ilen=7,
                                 expected_decomp=[[3,4,1,2,3,1],[4,2,3,4,2],[3,1],[4,2],[3,4,3],[2],[1]],
-                                check_suffix=True)
+                                expected_suffix_ilen=2)
+    for word in ([4,1,2,3,4,2,3,4,1,2,3,4,3,2],
+                 [4,3,4,1,2,3,4,2,3,4,2,3,1,2],
+                 [2,3,4,1,2,3,4,2,3,4,2,3,4,1]):
+        verify_element_from_scratch("H_4", word, *H4, expected_ilen=5, expected_suffix_ilen=5)
     full_group_audit("H_4", *H4)
 
     # --- E_6: Bourbaki 1-3-4-5-6 with 2-4 ---
@@ -526,11 +548,11 @@ def main():
     verify_element_from_scratch("E_6", [4,5,6,1,3,4,5,2,4,3,1], *E6,
                                 expected_ilen=7,
                                 expected_decomp=[[4,1],[5,3],[6,4],[5,2],[4],[3],[1]],
-                                check_suffix=True)
+                                expected_suffix_ilen=4)
     verify_element_from_scratch("E_6", [3,2,4,5,6,1,3,4,5,2,4,3,1], *E6,
                                 expected_ilen=8,
                                 expected_decomp=[[3,2],[4,1],[5,3],[6,4],[5,2],[4],[3],[1]],
-                                check_suffix=True)
+                                expected_suffix_ilen=5)
 
     # --- E_7: Bourbaki 1-3-4-5-6-7 with 2-4 ---
     m_E7 = [
@@ -546,11 +568,27 @@ def main():
     verify_element_from_scratch("E_7", [6,4,5,3,4,1,3,2,4,5,6,7], *E7,
                                 expected_ilen=8,
                                 expected_decomp=[[6,4],[5,3],[4,1],[3,2],[4],[5],[6],[7]],
-                                check_suffix=True)
+                                expected_suffix_ilen=5)
     verify_element_from_scratch("E_7", [7,6,2,4,5,3,4,1,3,2,4,5,6,7], *E7,
                                 expected_ilen=9,
                                 expected_decomp=[[7,2],[6,4],[5,3],[4,1],[3,2],[4],[5],[6],[7]],
-                                check_suffix=True)
+                                expected_suffix_ilen=5)
+    # --- E_8: Bourbaki 1-3-4-5-6-7-8 with 2-4 (single witness, not exhaustive) ---
+    m_E8 = [
+        [1,2,3,2,2,2,2,2],
+        [2,1,2,3,2,2,2,2],
+        [3,2,1,3,2,2,2,2],
+        [2,3,3,1,3,2,2,2],
+        [2,2,2,3,1,3,2,2],
+        [2,2,2,2,3,1,3,2],
+        [2,2,2,2,2,3,1,3],
+        [2,2,2,2,2,2,3,1],
+    ]
+    E8 = build_euclid_rep_frac("E_8", E8_simples, m_E8)
+    verify_element_from_scratch("E_8", [8,6,2,7,5,6,4,5,3,4,1,3,2,4,5,6,7,8], *E8,
+                                expected_ilen=11,
+                                expected_decomp=[[8,6,2],[7,5],[6,4],[5,3],[4,1],[3,2],[4],[5],[6],[7],[8]],
+                                expected_suffix_ilen=6)
     print("\nALL FROM-SCRATCH EXACT VERIFICATIONS PASSED!")
 
 if __name__ == "__main__":

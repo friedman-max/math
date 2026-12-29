@@ -14,7 +14,7 @@ Let $(W, R)$ be a finite Coxeter system with length function $\ell$. An element 
 
 | Result | Scope | Verification |
 | --- | --- | --- |
-| [Counterexamples in exceptional types](results/exceptional-counterexamples/) | **Disproves Conjecture 1.3** in $H_3, F_4, H_4, E_6, E_7$ (exhaustive) and $E_8$ (witness), refutes the Magma $<100{,}000$ claim, and refutes $\ell_{\mathrm{inv}}(w) = \ell_{\mathrm{inv}}(w^{-1})$ starting at $A_3 = S_4$. Zero failures of Conjecture 1.2 across $13{,}212{,}606$ elements. | [Manuscript](results/exceptional-counterexamples/paper/main.pdf) · [Lean 4.37.1 proof ($H_3$)](results/exceptional-counterexamples/lean/HartRowleyH3.lean) · [Exact Python check](results/exceptional-counterexamples/paper/check.py) |
+| [Counterexamples in exceptional types](results/exceptional-counterexamples/) | **Disproves Conjecture 1.3** in $H_3, F_4, H_4, E_6, E_7$ (exhaustive) and $E_8$ (witness), refutes the Magma $<100{,}000$ claim, and refutes $\ell_{\mathrm{inv}}(w) = \ell_{\mathrm{inv}}(w^{-1})$ starting at $A_3 = S_4$. Zero failures of Conjecture 1.2 across $13{,}212{,}606$ elements. | [Manuscript](results/exceptional-counterexamples/paper/main.pdf) · [Lean 4.37.1 proof ($H_3$)](results/exceptional-counterexamples/lean/HartRowleyH3.lean) · [Exact Python check](results/exceptional-counterexamples/paper/check.py) · [Exhaustive C++ check](results/exceptional-counterexamples/paper/exhaustive.cpp) |
 
 ## Remaining questions
 

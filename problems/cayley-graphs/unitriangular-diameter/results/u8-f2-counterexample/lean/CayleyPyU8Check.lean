@@ -12,7 +12,7 @@ Conjecture 9 of Chervov et al. (`arXiv:2509.19162v2`, *CayleyPy Growth*, lines 2
 > `E ± E_{i,i+1}` is equal to the number of metacyclic groups of order `2^n` (OEIS A136184).
 
 For `n = 8`, the two independent full bitset BFS runs over all `2^28 = 268,435,456`
-elements in `scripts/audit_u8_full.c` (summarized in `scripts/audit_cayleypy.md`) establish
+elements in `paper/audit_u8_full.c` establish
 `diam(U(8, ℤ/2ℤ)) = 34` with exactly 3 antipodes `A₀, A₁, A₂`, whereas `A136184(8) = 37`.
 
 **What this Lean 4 file kernel-verifies:**
@@ -30,12 +30,12 @@ elements in `scripts/audit_u8_full.c` (summarized in `scripts/audit_cayleypy.md`
      so the Cayley graph is symmetric).
 3. Kernel-verified `U(8, ℤ/2ℤ)` certificates (via a provably equivalent fast `Mat8` representation,
    bridged to the textbook definition `Mat 8 := Fin 8 → Fin 8 → Bool`):
-   - Exact length-34 words `word0, word1, word2` from `scripts/audit_cayleypy.md` evaluate
+   - Exact length-34 words `word0, word1, word2` (found by `paper/audit_u8_full.c`) evaluate
      (left-to-right product `T_{w_0} * T_{w_1} * ⋯ * T_{w_33}`) to `A0, A1, A2` respectively.
    - `A0, A1, A2` are pairwise distinct, upper unitriangular, and involutions (`A_k^2 = I`, `A_k ≠ I`).
    - Anti-transpose symmetries: `antiTranspose A0 = A2`, `antiTranspose A2 = A0`,
      `antiTranspose A1 = A1`.
-4. General theorem for ALL `n` on the left-coset distance in `U(n, ℤ/2ℤ) \ U(n+1, ℤ/2ℤ)`:
+4. General theorem for ALL `n` on the coset distance in `U(n, ℤ/2ℤ) \ U(n+1, ℤ/2ℤ)`:
    - Exact closed-form last-column distance `cosetDist v = 0` (if `v = 0`) else
      `2 * (n - firstOne v) - vecWeight v`.
    - Exact lower bound: `stepVec` changes `cosetDist` by at most `1`, so every word mapping
@@ -52,7 +52,7 @@ elements in `scripts/audit_u8_full.c` (summarized in `scripts/audit_cayleypy.md`
 **What this Lean 4 file does NOT claim to prove:**
 It does **not** re-run the `2^28`-state BFS exhaustively inside the Lean kernel, so it does
 not prove `diam(U(8, ℤ/2ℤ)) ≤ 36` inside Lean; that global exhaustiveness check resides in the
-two independent C BFS runs in `scripts/audit_u8_full.c`.
+two independent C BFS runs in `paper/audit_u8_full.c`.
 -/
 
 namespace CayleyPyU8
@@ -661,7 +661,7 @@ def A0 : Mat 8 := A0_fast.toMat
 def A1 : Mat 8 := A1_fast.toMat
 def A2 : Mat 8 := A2_fast.toMat
 
-/-- Exact length-34 words from `scripts/audit_cayleypy.md` (left-to-right product). -/
+/-- Exact length-34 words found by `paper/audit_u8_full.c` (left-to-right product). -/
 def word0 : List (Fin 7) :=
   [3, 4, 3, 2, 0, 1, 2, 3, 4, 5, 6, 4, 5, 3, 4, 2, 0, 1, 2, 3, 4, 5, 6, 4, 5, 3, 1, 2, 1, 0, 1, 2, 1, 0]
 

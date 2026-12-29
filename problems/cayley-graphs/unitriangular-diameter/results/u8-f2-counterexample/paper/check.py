@@ -43,7 +43,7 @@ ANTIPODES = [
     },
 ]
 
-# Exact layer counts a_0, ..., a_34 of U(8, Z/2Z) (from audit_u8_full.out).
+# Exact layer counts a_0, ..., a_34 of U(8, Z/2Z) (printed by audit_u8_full.c).
 GROWTH_U8 = [
     1, 7, 27, 82, 220, 545, 1276, 2846, 6102, 12705, 25730, 50582, 96777,
     180951, 330623, 588145, 1017005, 1714806, 2823470, 4519180, 6989066,
@@ -51,7 +51,7 @@ GROWTH_U8 = [
     33223065, 20777513, 8174206, 1566175, 108508, 1977, 3,
 ]
 
-# Exact growth vectors for U(n, Z/2Z), n = 2..7 (from audit_u8_full.out).
+# Exact growth vectors for U(n, Z/2Z), n = 2..7 (printed by audit_u8_full.c).
 GROWTH_SMALL = {
     2: [1, 1],
     3: [1, 2, 2, 2, 1],

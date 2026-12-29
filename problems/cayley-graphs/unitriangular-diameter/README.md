@@ -14,6 +14,6 @@ Let $U(n, \mathbb{Z}/2\mathbb{Z})$ be the group of $n \times n$ upper unitriangu
 
 ## Remaining questions
 
-- Determine the exact diameter of $U(9, \mathbb{Z}/2\mathbb{Z})$ (currently bounded in $[32, 49]$, versus $\mathrm{A136184}(9) = 48$; beam-search probes suggest $\approx 42\text{--}44$).
+- Determine the exact diameter of $U(9, \mathbb{Z}/2\mathbb{Z})$ (currently bounded in $[34, 49]$, versus $\mathrm{A136184}(9) = 48$; beam-search probes suggest $\approx 42\text{--}44$).
 - Determine whether $\operatorname{diam}(U(8, \mathbb{Z}/2\mathbb{Z})) \le 36$ can be proved completely inside the Lean 4 kernel (for example via the $2^{25}$ cosets of $U([0..2])\backslash U(8)$, which have diameter $31$, giving $4 + 31 = 35$).
 - Characterize the asymptotic growth of $\operatorname{diam}(U(n, \mathbb{Z}/2\mathbb{Z}))$ and determine whether the discrepancy with $\mathrm{A136184}(n)$ continues to widen for all $n \ge 8$.
