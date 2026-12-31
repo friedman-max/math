@@ -15,20 +15,22 @@ Conjecture 29 of Dong, Dupont, O'Dorney and Waitkus is false. At each of the pri
 
 ## Relationship to earlier work
 
-The conjecture and Algorithm 21, used here to establish the minima, are from [the original paper](https://math.colgate.edu/~integers/z47/z47.pdf), whose table covers $p<2000$. Targeted web searches found no earlier counterexample; this was not an exhaustive literature review. AI assistance is disclosed in the manuscript.
+The conjecture and Algorithm 21, used here to establish the minima, are from [the original paper](https://math.colgate.edu/~integers/z47/z47.pdf), whose table covers $p<2000$. The conjecture is numbered 29 in the journal version and 8.2 in [arXiv:2409.15480v1](https://arxiv.org/abs/2409.15480v1). Targeted web searches found no earlier counterexample; this was not an exhaustive literature review. AI assistance is disclosed in the manuscript.
 
 ## What is verified, and how
 
 - **Minimality and the full list of minimisers** come from [`paper/check.py`](paper/check.py), which runs Algorithm 21 in exact integer and rational arithmetic for all three primes.
 - **Lean** checks arithmetic certificates for $p=25357$ and $27827$ only. It does not define $\lambda$, state the conjecture, prove minimality or cover $p=43613$. This is not a Lean proof of the disproof.
 - [`paper/r3_raney_minlp.c`](paper/r3_raney_minlp.c) is a floating-point scanner used for the search. It follows nearly the same algorithm, so it is a consistency check rather than independent proof.
+- **Smallest counterexample:** $25357$ is the smallest among the primes in $[2001,60000]$ on which the scan terminated. That rests on the floating-point scan, and four primes ($35677$, $47947$, $48413$, $57947$) did not terminate. `python3 paper/check.py --p9173` checks in exact arithmetic that $p=9173$, which needed the deepest search below $25357$, is not a counterexample.
 
 ## Reproduce
 
-From this directory, use Python 3.10 or later (standard library only), Lean 4.37.1, a C compiler and Tectonic. The paper uses the macOS font Menlo.
+From this directory, use Python 3.10 or later (standard library only), Lean 4.37.1, a C compiler and Tectonic. The paper's code font is Menlo where installed (macOS), otherwise DejaVu Sans Mono.
 
 ~~~sh
 python3 paper/check.py
+python3 paper/check.py --p9173   # optional: also checks p = 9173 (about 10 s more)
 (cd lean && lean RaneyConj29.lean)
 cc -O2 -o /tmp/r3_raney_minlp paper/r3_raney_minlp.c -lm && /tmp/r3_raney_minlp 25357 25357
 (cd paper && tectonic main.tex)

@@ -2,13 +2,17 @@
 """
 Exact, zero-float verifier for the disproof of Conjecture 29 of
 Dong, Dupont, O'Dorney, and Waitkus, "Raney Transducers and the Lowest Point
-of the n-Lagrange Spectrum", Integers 25 (2025), Paper A47 (arXiv:2409.15480v1).
+of the n-Lagrange Spectrum", Integers 25 (2025), Paper A47. (The same
+conjecture is Conjecture 8.2 in the preprint arXiv:2409.15480v1.)
 
 Verifies all three assertions of Conjecture 29 fail simultaneously at
 p = 25357, p = 27827, and p = 43613 via exact Algorithm 21 execution.
+With --p9173 it also checks, the same way, that p = 9173 is NOT a
+counterexample (one pair of mutually reversed periods, lambda(xi) = lambda(p xi)).
 Requires only the Python 3.10+ standard library.
 """
 import math
+import sys
 import time
 from collections import deque
 from fractions import Fraction
@@ -284,7 +288,7 @@ def build_state_graph(p: int, edges, max_run: int = 2):
     return alive_se, sum(alive)
 
 
-def verify_prime(p: int, alpha_D: int, alpha_C: int):
+def verify_prime(p: int, alpha_D: int, alpha_C: int, counterexample: bool = True):
     t0 = time.time()
     assert is_prime(p)
     assert exact_frac_gt_sqrt(Fraction(7, 2), alpha_D, alpha_C)
@@ -376,14 +380,22 @@ def verify_prime(p: int, alpha_D: int, alpha_C: int):
                     assert min_fM == Fraction(alpha_D, alpha_C * alpha_C)
                     assert all(r[0] == min_fM for r in results)
                     uniq = set()
+                    relations = set()
                     for _, fV, fW, cfV, cfW, M0, U, Q in results:
-                        assert cfV != cfW and rev_canon(cfV) != cfW
-                        assert fV != fW
+                        if counterexample:
+                            assert cfV != cfW and rev_canon(cfV) != cfW
+                            assert fV != fW
+                        else:
+                            assert fV == fW
+                            assert cfV == cfW or rev_canon(cfV) == cfW
+                            relations.add("equal" if cfV == cfW else "reversal")
                         uniq.add(min(cfV, rev_canon(cfV)))
                         uniq.add(min(cfW, rev_canon(cfW)))
-                    assert len(uniq) == 2
+                    assert len(uniq) == (2 if counterexample else 1)
+                    if not counterexample:
+                        assert len(relations) == 1
                     print(
-                        f"p={p}: PASS ({time.time()-t0:.2f}s) | "
+                        f"p={p}: {'PASS' if counterexample else 'CONJECTURE HOLDS (' + relations.pop() + ')'} ({time.time()-t0:.2f}s) | "
                         f"edges={len(edges)} alive=({nalive},{len(alive_se)}) | "
                         f"stop k={k} (m={m},t={t}) | cycles={len(results)} uniq={len(uniq)} | "
                         f"min_L^2={min_fM} | beta>={float(beta_path):.12f}"
@@ -397,3 +409,10 @@ if __name__ == "__main__":
     verify_prime(27827, 21394325, 1523)
     verify_prime(43613, 21394325, 1523)
     print("ALL 3 COUNTEREXAMPLES VERIFIED.")
+    if "--p9173" in sys.argv[1:]:
+        verify_prime(
+            9173,
+            45383352198248083066072023929452960527964830907077,
+            2025994641681801310663429,
+            counterexample=False,
+        )

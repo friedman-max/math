@@ -819,7 +819,6 @@ static void solve_prime(int p, double tol) {
                     // Extract cycles
                     int max_cyc = 256, ncyc = 0;
                     double cyc_lam[256], cyc_lv[256], cyc_lw[256];
-                    int cyc_len[256];
                     int cyc_cflen_v[256], cyc_cflen_w[256];
                     char *cyc_V[256], *cyc_W[256];
                     int *cyc_cfV[256], *cyc_cfW[256];
@@ -839,7 +838,6 @@ static void solve_prime(int p, double tol) {
                         }
                         if (cur >= 0 && vis[cur] == tag) {
                             int cs = pos[cur];
-                            int cl = len - cs;
                             int vl = 0, wl = 0;
                             for (int j = cs; j < len; j++) {
                                 int eidx = paths[(size_t)seq[j] * k + t + m];
@@ -856,7 +854,6 @@ static void solve_prime(int p, double tol) {
                                 cyc_lam[ncyc] = l;
                                 cyc_lv[ncyc] = lv;
                                 cyc_lw[ncyc] = lw;
-                                cyc_len[ncyc] = cl;
                                 cyc_V[ncyc] = strdup(vbuf);
                                 cyc_W[ncyc] = strdup(wbuf);
                                 cyc_cfV[ncyc] = malloc((size_t)(vl + 4) * sizeof(int));

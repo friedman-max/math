@@ -1,7 +1,8 @@
 \documentclass[11pt]{article}
 
 \usepackage{fontspec}
-\setmonofont[Scale=0.76]{Menlo}
+% Menlo ships with macOS; elsewhere fall back to DejaVu Sans Mono (from which Menlo derives), then to fontspec's default.
+\IfFontExistsTF{Menlo}{\setmonofont[Scale=0.76]{Menlo}}{\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.76]{DejaVu Sans Mono}}{}}
 \usepackage[margin=0.95in,headheight=22pt,headsep=10pt,footskip=22pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
@@ -120,7 +121,7 @@ denote its Lagrange number, where $\|x\| = \min_{m \in \mathbb{Z}} |x - m|$. The
 \]
 and the $n$-Lagrange spectrum $\Lcal_n = \{\lambda_n(\xi) : \xi \in \mathbb{R} \setminus \mathbb{Q}\}$ (with the analogous $n$-Markoff spectrum $\Mcal_n$). Focusing on prime $n = p$, they adapt Raney's finite transducers~\cite{Raney73} for continued fractions to produce an algorithm (Algorithm~21 of~\cite{DDOW25}) that, upon termination, certifies the exact minimal point $\alpha = \min \Lcal_p = \min \Mcal_p$, an isolation bound $\beta > \alpha$ with $\Lcal_p \cap [0, \beta) = \{\alpha\}$, and all $\Gamma^0(p)$-classes of minimizers.
 
-Based on their numerical table for all primes $p < 2000$ not covered by their Markoff congruence conditions (Corollary~27 of~\cite{DDOW25}), they formulate the following conjecture on p.~28 of~\cite{DDOW25}.
+Based on their numerical table for all primes $p < 2000$ not covered by their Markoff congruence conditions (Corollary~27 of~\cite{DDOW25}), they formulate the following conjecture on p.~28 of~\cite{DDOW25} (numbered Conjecture~8.2 in the preprint \href{https://arxiv.org/abs/2409.15480v1}{arXiv:2409.15480v1}).
 
 \begin{conjecture}[{\cite[Conjecture~29]{DDOW25}}]\label{conj:29}
 For each prime $p$, the periodic part of the continued fraction of $\xi$ attaining the minimal $\lambda_p(\xi) = \alpha$ is unique up to reversal. We have $\lambda(\xi) = \lambda(p\xi) = \alpha$, and the periodic parts of $\xi$ and $p\xi$ are either equal or mutual reversals, depending only on $p$.
@@ -303,7 +304,7 @@ For each $p \in \{25357, 27827, 43613\}$, the exact Algorithm~21 execution in Ta
 \end{proof}
 
 \begin{remark}
-Scanning all primes $p \in [2001, 60000]$ not covered by Corollary~27 of~\cite{DDOW25} ($267$ primes in $[2001,20000]$ and $546$ in $[20001,60000]$) using the floating-point C scanner \texttt{r3\_raney\_minlp.c} found precisely these three counterexamples. Although $p = 9173$ hit the initial cutoff $k = 80$, re-running it with a higher depth limit (\texttt{r3\_raney\_k400}) resolves it cleanly at $k = 92$, $(m,t) = (45,23)$: it yields $4$ optimal cycles with a single pair of mutually reversed period-$90$ continued fractions and exact equality $\lambda(\xi) = \lambda(9173\xi) \approx 3.325140444022$ (verified in exact integer arithmetic), so it is \emph{not} a counterexample. Thus $p = 25357$ is the smallest counterexample among the primes covered by our scan (noting that the broad scan itself uses floating-point arithmetic; only the three counterexamples are verified in zero-float arithmetic by \texttt{check.py}). Above $25357$, four primes ($p = 35677, 47947, 48413, 57947$) did not terminate at the fixed cutoff $k = 120$ of our initial C scan (and a re-run of $47947$ did not finish past $k = 160$); we leave these four primes unresolved. Notably, $p = 27827$ and $p = 43613$ share the exact same optimal pair $(A_2, B_2)$, suggesting that infinitely many primes may violate Conjecture~\ref{conj:29}, though proving this lies outside the scope of this note.
+Scanning all primes $p \in [2001, 60000]$ not covered by Corollary~27 of~\cite{DDOW25} ($267$ primes in $[2001,20000]$ and $546$ in $[20001,60000]$) with the floating-point C scanner \texttt{r3\_raney\_minlp.c} found exactly these three counterexamples among the primes on which the scan terminated. The scan was first run with a depth limit of $k = 80$, which $p = 9173$ reached. The committed scanner (limit $k = 120$) resolves it at $k = 92$, $(m,t) = (45,23)$: it yields $4$ optimal cycles with a single pair of mutually reversed period-$90$ continued fractions and $\lambda(\xi) = \lambda(9173\xi) \approx 3.325140444022$, so it is \emph{not} a counterexample. \texttt{check.py --p9173} confirms this in exact arithmetic (stopping at $k = 41$, $(m,t) = (2,19)$). Thus $p = 25357$ is the smallest counterexample among the primes covered by our scan. This relies on the floating-point scan for the primes that are not counterexamples; only the three counterexamples and $p = 9173$ are verified in exact arithmetic by \texttt{check.py}. Above $25357$, four primes ($p = 35677, 47947, 48413, 57947$) did not terminate at the cutoff $k = 120$ (and a re-run of $47947$ did not finish past $k = 160$); we leave these four primes unresolved. Notably, $p = 27827$ and $p = 43613$ share the exact same optimal pair $(A_2, B_2)$. Whether infinitely many primes violate Conjecture~\ref{conj:29} is left open.
 \end{remark}
 
 \section{Arithmetic Certificate Verification in Lean~4}\label{sec:lean}
