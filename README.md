@@ -19,22 +19,16 @@ This settles the $K_{2,3}$ case of [Erdős problem #811](problems/erdos/811/). T
 | Problem | Result | Status |
 | --- | --- | --- |
 | [Erdős #811](problems/erdos/811/) | [Rainbow $K_{2,3}$ in balanced six-colourings](problems/erdos/811/results/rainbow-k23/) | Lean verified · Draft |
-| [Hart–Rowley Conjecture 1.3](problems/coxeter/involution-length/) | [Counterexamples to $\ell_{\mathrm{inv}}(w) \le \operatorname{rank}(W)$ in $H_3$, $F_4$, $H_4$, $E_6$, $E_7$ and $E_8$](problems/coxeter/involution-length/results/exceptional-counterexamples/) | Lean verified ($H_3$) · Draft |
-| [CayleyPy Conjecture 9](problems/cayley-graphs/unitriangular-diameter/) | [$\operatorname{diam}(U(8,\mathbb{Z}/2\mathbb{Z})) = 34 \ne 37 = \mathrm{A136184}(8)$](problems/cayley-graphs/unitriangular-diameter/results/u8-f2-counterexample/) | Dual C BFS + Lean certificates · Draft |
 
 [Citation](CITATION.cff) · [Contributing](CONTRIBUTING.md)
 
 ## Licensing
 
-These grants apply only to the original material listed below and only to the extent that the rights holders can license it.
+These grants apply only to the original material listed below and only to the extent that the rights holders can license it. Paths below are relative to the [rainbow $K_{2,3}$ result](problems/erdos/811/results/rainbow-k23/).
 
 | Material | License |
 | --- | --- |
-| Original code in all `.lean` files under [rainbow $K_{2,3}$ lean/](problems/erdos/811/results/rainbow-k23/lean/) and [paper/check.py](problems/erdos/811/results/rainbow-k23/paper/check.py) | [MIT](LICENSES/MIT.txt) |
+| Original code in all `.lean` files under [lean/](problems/erdos/811/results/rainbow-k23/lean/) and [paper/check.py](problems/erdos/811/results/rainbow-k23/paper/check.py) | [MIT](LICENSES/MIT.txt) |
 | Original manuscript by Max Friedman, *The sharp threshold for rainbow $K_{2,3}$ in balanced six-colourings*, in [LaTeX](problems/erdos/811/results/rainbow-k23/paper/main.tex) and [PDF](problems/erdos/811/results/rainbow-k23/paper/main.pdf) | [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt) |
-| Original code in [HartRowleyH3.lean](problems/coxeter/involution-length/results/exceptional-counterexamples/lean/HartRowleyH3.lean), [paper/check.py](problems/coxeter/involution-length/results/exceptional-counterexamples/paper/check.py) and [paper/exhaustive.cpp](problems/coxeter/involution-length/results/exceptional-counterexamples/paper/exhaustive.cpp) | [MIT](LICENSES/MIT.txt) |
-| Original manuscript by Benjamin Friedman, *Counterexamples to the involution-length bound in finite Coxeter groups*, in [LaTeX](problems/coxeter/involution-length/results/exceptional-counterexamples/paper/main.tex) and [PDF](problems/coxeter/involution-length/results/exceptional-counterexamples/paper/main.pdf) | [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt) |
-| Original code in [CayleyPyU8Check.lean](problems/cayley-graphs/unitriangular-diameter/results/u8-f2-counterexample/lean/CayleyPyU8Check.lean), [paper/check.py](problems/cayley-graphs/unitriangular-diameter/results/u8-f2-counterexample/paper/check.py), and [paper/audit_u8_full.c](problems/cayley-graphs/unitriangular-diameter/results/u8-f2-counterexample/paper/audit_u8_full.c) | [MIT](LICENSES/MIT.txt) |
-| Original manuscript by Benjamin Friedman, *The diameter of $U(8,\mathbb{Z}/2\mathbb{Z})$ is $34$, refuting the metacyclic-group conjecture*, in [LaTeX](problems/cayley-graphs/unitriangular-diameter/results/u8-f2-counterexample/paper/main.tex) and [PDF](problems/cayley-graphs/unitriangular-diameter/results/u8-f2-counterexample/paper/main.pdf) | [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt) |
 
 Third-party material retains its own terms, including any third-party content embedded in a covered file. Neither grant extends to other material, including certificate data, documentation, templates, build metadata or social preview assets. If the origin or scope of a particular item is unclear, confirm its terms with the relevant rights holder before relying on either license.
