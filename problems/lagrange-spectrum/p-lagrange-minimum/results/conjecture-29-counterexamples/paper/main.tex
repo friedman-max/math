@@ -1,0 +1,366 @@
+\documentclass[11pt]{article}
+
+\usepackage{fontspec}
+\setmonofont[Scale=0.76]{Menlo}
+\usepackage[margin=0.95in,headheight=22pt,headsep=10pt,footskip=22pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{fvextra}
+\usepackage{newunicodechar}
+\newunicodechar{∣}{\ensuremath{\mid}}
+\usepackage[compact]{titlesec}
+
+\definecolor{ink}{RGB}{24,62,90}
+\definecolor{codebg}{RGB}{247,249,251}
+\definecolor{codeframe}{RGB}{210,220,228}
+
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdfauthor={Benjamin Friedman},
+  pdftitle={Counterexamples to Conjecture 29 of Dong, Dupont, O'Dorney, and Waitkus on the Lowest Point of the p-Lagrange Spectrum}]{hyperref}
+
+\titlespacing*{\section}{0pt}{0.75em}{0.25em}
+\titlespacing*{\subsection}{0pt}{0.55em}{0.2em}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.5em}{}
+
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par
+  \pushQED{\qed}%
+  \normalfont \topsep3pt\@plus2pt\relax
+  \trivlist
+  \item[\hskip\labelsep\itshape #1\@addpunct{.}]\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}B.~Friedman}
+\fancyhead[R]{\small\color{ink}Counterexamples to Conjecture~29 on the $p$-Lagrange spectrum}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ink}\leaders\hrule height \headrulewidth\hfill}}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\theoremstyle{plain}
+\newtheoremstyle{compact}{5pt}{5pt}{\itshape}{}{\bfseries}{.}{0.5em}{}
+\theoremstyle{compact}
+\newtheorem{theorem}{Theorem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheoremstyle{compactrem}{5pt}{5pt}{\normalfont}{}{\itshape}{.}{0.5em}{}
+\theoremstyle{compactrem}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Lcal}{\mathcal{L}}
+\newcommand{\Mcal}{\mathcal{M}}
+\newcommand{\Tcal}{\mathcal{T}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{firstpage}%
+  \begin{center}
+    {\color{ink}\hrule height 1.2pt}\vspace{0.55em}
+    {\Large\bfseries\color{ink} \@title\par}\vspace{0.45em}
+    {\normalsize \@author\par}\vspace{0.15em}
+    {\small\color{black!70} \@date\par}\vspace{0.5em}
+    {\color{ink}\hrule height 0.5pt}
+  \end{center}
+  \vspace{0.15em}
+}
+\makeatother
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{4.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\intextsep}{6pt plus 2pt minus 2pt}%
+}
+\linespread{0.97}
+
+\title{Counterexamples to Conjecture~29 of Dong, Dupont, O'Dorney,\\ and Waitkus on the Lowest Point of the $p$-Lagrange Spectrum}
+\author{Benjamin Friedman}
+\date{30 December 2026}
+
+\begin{document}
+\maketitle
+
+\vspace{-0.1em}
+\begin{quote}\small
+\noindent\textbf{Abstract.}\enspace
+We disprove Conjecture~29 of Dong, Dupont, O'Dorney, and Waitkus (\emph{Integers} \textbf{25} (2025), Paper~A47, p.~28; \href{https://arxiv.org/abs/2409.15480}{arXiv:2409.15480v1}), which asserts that for every prime $p$, the periodic part of the continued fraction of an irrational $\xi$ attaining $\min \Lcal_p = \lambda_p(\xi)$ is unique up to reversal, that $\lambda(\xi) = \lambda(p\xi) = \min \Lcal_p$, and that the periodic parts of $\xi$ and $p\xi$ are equal or mutual reversals. We exhibit three primes---$p = 25357$, $p = 27827$, and $p = 43613$---at each of which all three assertions fail simultaneously. Global minimality is established by an exact, zero-float execution of the authors' Algorithm~21 with rigorous pruning and truncation bounds (\texttt{check.py}); a companion floating-point C scanner (\texttt{r3\_raney\_minlp.c}) agrees on the minimal value and surviving cycles for all three primes. For $p = 25357$ and $p = 27827$, the standalone Lean~4.37.1 file \texttt{RaneyConj29.lean} (Appendix~\ref{app:lean}) kernel-verifies the arithmetic certificates (primality, matrix factorizations and intertwining, traces, discriminants, cyclic denominators, exact squared-value inequalities, and non-equivalence of the periodic lists), though it does not define $\lambda(\xi)$, state Conjecture~29, prove global minimality, or cover $p = 43613$.
+
+\smallskip
+\noindent\textbf{Keywords:} $n$-Lagrange spectrum, Raney transducer, continued fractions, quadratic irrationals, Lean~4.
+\end{quote}
+\vspace{-0.1em}
+
+\section{Introduction}
+
+For an irrational real number $\xi$, let
+\[
+  \lambda(\xi) = \limsup_{q \to \infty} \frac{1}{q \|q\xi\|}
+  \in [\, \sqrt{5}, \infty \,]
+\]
+denote its Lagrange number, where $\|x\| = \min_{m \in \mathbb{Z}} |x - m|$. The classical Lagrange spectrum is $\Lcal = \{ \lambda(\xi) : \xi \in \mathbb{R} \setminus \mathbb{Q} \}$. For a positive integer $n$, Dong, Dupont, O'Dorney, and Waitkus~\cite{DDOW25} define the $n$-approximability
+\[
+  \lambda_n(\xi) = \max\{\lambda(\xi), \lambda(n\xi)\}
+\]
+and the $n$-Lagrange spectrum $\Lcal_n = \{\lambda_n(\xi) : \xi \in \mathbb{R} \setminus \mathbb{Q}\}$ (with the analogous $n$-Markoff spectrum $\Mcal_n$). Focusing on prime $n = p$, they adapt Raney's finite transducers~\cite{Raney73} for continued fractions to produce an algorithm (Algorithm~21 of~\cite{DDOW25}) that, upon termination, certifies the exact minimal point $\alpha = \min \Lcal_p = \min \Mcal_p$, an isolation bound $\beta > \alpha$ with $\Lcal_p \cap [0, \beta) = \{\alpha\}$, and all $\Gamma^0(p)$-classes of minimizers.
+
+Based on their numerical table for all primes $p < 2000$ not covered by their Markoff congruence conditions (Corollary~27 of~\cite{DDOW25}), they formulate the following conjecture on p.~28 of~\cite{DDOW25}.
+
+\begin{conjecture}[{\cite[Conjecture~29]{DDOW25}}]\label{conj:29}
+For each prime $p$, the periodic part of the continued fraction of $\xi$ attaining the minimal $\lambda_p(\xi) = \alpha$ is unique up to reversal. We have $\lambda(\xi) = \lambda(p\xi) = \alpha$, and the periodic parts of $\xi$ and $p\xi$ are either equal or mutual reversals, depending only on $p$.
+\end{conjecture}
+
+Note that in every prime $p < 2000$, the optimal pair $(\xi, p\xi)$ fell into one of three symmetry classes: symmetric and alike (S), asymmetric and alike (A), or asymmetric mutual reversals (R). We show that this pattern breaks down beyond $p = 2000$.
+
+\begin{theorem}\label{thm:main}
+Conjecture~\ref{conj:29} is false. More precisely, at each of the three primes
+\[
+  p = 25357, \qquad p = 27827, \qquad p = 43613,
+\]
+all three assertions of Conjecture~\ref{conj:29} fail simultaneously:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
+  \item There are \emph{two} distinct primitive periodic continued fractions (up to cyclic shift and reversal) appearing among minimizers $\xi$ of $\lambda_p(\xi) = \min \Lcal_p$.
+  \item For every minimizer $\xi$ attaining $\lambda_p(\xi) = \min \Lcal_p$, we have $\lambda(\xi) \neq \lambda(p\xi)$, so one of the two Lagrange numbers is strictly smaller than $\min \Lcal_p$.
+  \item For every minimizer $\xi$, the periodic parts of the continued fractions of $\xi$ and $p\xi$ are neither cyclically equal nor mutual reversals.
+\end{enumerate}
+\end{theorem}
+
+\section{Explicit Counterexamples}\label{sec:witnesses}
+
+We recall standard notation for $LR$-codings and periodic continued fractions~\cite{CusickFlahive,Raney73,DDOW25}. Let
+\[
+  L = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}, \qquad
+  R = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad
+  J = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.
+\]
+A non-empty finite word $U \in \{L, R\}^*$ containing both letters encodes a purely periodic continued fraction whose partial quotients are the cyclic run lengths of $U$. If $c = (b_1, \dots, b_\ell)$ is the primitive period of an irrational $\xi$ with $\ell$ even, put $B(b) = \bigl(\begin{smallmatrix} b & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$ and $M(c) = B(b_1)\cdots B(b_\ell) \in \SL_2(\mathbb{Z})$. The discriminant is $\Delta(c) = (\tr M(c))^2 - 4$, and writing $M(c_i) = \bigl(\begin{smallmatrix} * & * \\ C_i & * \end{smallmatrix}\bigr)$ for each cyclic shift $c_i = (b_{i+1}, \dots, b_\ell, b_1, \dots, b_i)$ ($0 \le i < \ell$), the Lagrange number is
+\[
+  \lambda(\xi) = \max_{0 \le i < \ell} \frac{\sqrt{\Delta(c)}}{C_i} = \frac{\sqrt{\Delta(c)}}{C_{\min}(c)},
+  \qquad C_{\min}(c) = \min_{0 \le i < \ell} C_i.
+\]
+Here $C_i$ equals the $(2,1)$-entry of $\bigl(\prod_{j=i+1}^\ell B(b_j)\bigr)\bigl(\prod_{j=1}^i B(b_j)\bigr)$. (In Lean, we prove directly that this equals $s_{i,21} p_{i,11} + s_{i,22} p_{i,21}$ where $p_i, s_i$ are the prefix and suffix products.)
+
+The two pairs of primitive periodic continued fractions occurring in Theorem~\ref{thm:main} (oriented to match \texttt{RaneyConj29.lean} in Appendix~\ref{app:lean}) are:
+\begin{align*}
+  A_1 &= (1,1,2,1,2,2,1,1,2,2,1,2), &
+  B_1 &= (1,1,2,2,1,1,2,1,2,2,1,2), && (\text{period } 12), \\
+  A_2 &= (2^2, 1^4, 2^3, 1^6, 2), &
+  B_2 &= (2^2, 1^5, 2^4, 1^5), && (\text{period } 16),
+\end{align*}
+where $a^k$ denotes $k$ consecutive copies of $a$. Every one of $A_1, B_1, A_2, B_2$ is \emph{palindromic} up to cyclic shift:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item $\mathrm{rev}(A_1) = (2,1,2,2,1,1,2,2,1,2,1,1)$ shifts left by $10$ to $A_1$;
+  \item $\mathrm{rev}(B_1) = (2,1,2,2,1,2,1,1,2,2,1,1)$ shifts left by $6$ to $B_1$;
+  \item $\mathrm{rev}(A_2) = (2, 1^6, 2^3, 1^4, 2^2)$ shifts left by $8$ to $A_2$;
+  \item $\mathrm{rev}(B_2) = (1^5, 2^4, 1^5, 2^2)$ shifts left by $14$ to $B_2$.
+\end{itemize}
+In particular, $A_1$ and $B_1$ are clearly inequivalent under cyclic shift and reversal (e.g., $A_1$ contains the cyclic pattern $2,2,1,1,2,2$ while $B_1$ does not), and $A_2$ and $B_2$ are inequivalent (their maximal run lengths differ: $1^6$ vs.\ $2^4$).
+
+Table~\ref{tab:values} summarizes the exact invariants for all four periods. Notice that for $p = 27827$ and $p = 43613$, the discriminant $\Delta_2 = 23127^2 - 4 = 534858125 = 5^4 \cdot 37 \cdot 101 \cdot 229$ is divisible by $25^2$, and both $C_{\min}(A_2) = 7615 = 5 \cdot 1523$ and $C_{\min}(B_2) = 7625 = 5^3 \cdot 61 = 5 \cdot 1525$ are divisible by $5$, giving the exact reduced ratios
+\[
+  \lambda(A_2) = \frac{\sqrt{21394325}}{1523} > \frac{\sqrt{21394325}}{1525} = \frac{\sqrt{855773}}{305} = \lambda(B_2).
+\]
+For $p = 25357$, $\Delta_1 = 3135^2 - 4 = 9828221 = 13 \cdot 241 \cdot 3137$, $C_{\min}(A_1) = 955 = 5 \cdot 191$, and $C_{\min}(B_1) = 953$ (prime), giving
+\[
+  \lambda(B_1) = \frac{\sqrt{9828221}}{953} > \frac{\sqrt{9828221}}{955} = \lambda(A_1).
+\]
+
+\begin{table}[!ht]
+\centering
+\small
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Period & $\ell$ & $\tr M(c)$ & $\Delta(c)$ & $C_{\min}(c)$ & Indices & $\lambda(c)$ (exact and decimal) \\
+\midrule
+$A_1$ & $12$ & $3135$ & $9828221$ & $955$ & $2, 11$ & $\sqrt{9828221}/955 \approx 3.282721845070$ \\
+$B_1$ & $12$ & $3135$ & $9828221$ & $953$ & $6, 11$ & $\sqrt{9828221}/953 \approx 3.289611082940$ \\
+\addlinespace
+$A_2$ & $16$ & $23127$ & $534858125$ & $7615 = 5\cdot 1523$ & $8, 15$ & $\sqrt{21394325}/1523 \approx 3.037032161986$ \\
+$B_2$ & $16$ & $23127$ & $534858125$ & $7625 = 5\cdot 1525$ & $7, 10$ & $\sqrt{855773}/305 \approx 3.033049168986$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact invariants of the four periodic continued fractions. Here ``Indices'' lists the $0$-based cyclic shifts achieving $C_{\min}(c)$ for the orientation printed above. For $A_2$, the shifts $i \in \{1, 6\}$ yield $C_i = 7625$.}
+\label{tab:values}
+\end{table}
+
+Table~\ref{tab:certs} exhibits explicit intertwining certificates $M_0 \in M_2(\mathbb{Z}_{\ge 0})$ of determinant $p$ with $M_0 V = W M_0$ (where $V, W$ denote the matrices of the corresponding $LR$-words), together with explicit factorizations $M_0 = U \operatorname{diag}(p, 1) Q$ with $U, Q \in \SL_2(\mathbb{Z})$.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}c@{\hspace{0.9em}}l@{\hspace{0.9em}}l@{}}
+\toprule
+$p$ & Matrices $M_0$, $U$, $Q$ & Words $V$, $W$ (with $M_0 V = W M_0$) \\
+\midrule
+$25357$
+  & $M_0 = \bigl(\begin{smallmatrix}117 & 115 \\ 101 & 316\end{smallmatrix}\bigr)$
+  & $V = \texttt{RLRLLRLLRRLRLLRRLR}$ \;($A_1$) \\
+  & $U = \bigl(\begin{smallmatrix}-22 & 117 \\ -19 & 101\end{smallmatrix}\bigr),\; Q = \bigl(\begin{smallmatrix}0 & -1 \\ 1 & -4767\end{smallmatrix}\bigr)$
+  & $W = \texttt{LRLRRLLRLRRLRRLLRL}$ \;($B_1$) \\
+\addlinespace
+$27827$
+  & $M_0 = \bigl(\begin{smallmatrix}111 & 106 \\ 82 & 329\end{smallmatrix}\bigr)$
+  & $V = \texttt{LLRRLRLRLLRRLLRLRLRLRR}$ \;($A_2$) \\
+  & $U = \bigl(\begin{smallmatrix}-23 & 111 \\ -17 & 82\end{smallmatrix}\bigr),\; Q = \bigl(\begin{smallmatrix}0 & -1 \\ 1 & -5765\end{smallmatrix}\bigr)$
+  & $W = \texttt{LLRRLRLRLRRLLRRLLRLRLR}$ \;($B_2$) \\
+\addlinespace
+$43613$
+  & $M_0 = \bigl(\begin{smallmatrix}163 & 162 \\ 92 & 359\end{smallmatrix}\bigr)$
+  & $V = \texttt{LRLRLLRRLLRLRLRLRRLLRR}$ \;($A_2$) \\
+  & $U = \bigl(\begin{smallmatrix}-62 & 163 \\ -35 & 92\end{smallmatrix}\bigr),\; Q = \bigl(\begin{smallmatrix}0 & -1 \\ 1 & -16588\end{smallmatrix}\bigr)$
+  & $W = \texttt{LRLRRLLRRLLRLRLRLLRRLR}$ \;($B_2$) \\
+\bottomrule
+\end{tabular}
+\caption{Explicit Raney-transducer cycle certificates with $\det M_0 = p$, $\det U = \det Q = 1$, and $M_0 = U\operatorname{diag}(p,1)Q$. Each prime also admits cycles with the roles of $V$ and $W$ swapped (via $\xi \mapsto 1/(p\xi)$, which exchanges $\lambda(\xi)$ and $\lambda(p\xi)$), yielding $8$ optimal cycles in total.}
+\label{tab:certs}
+\end{table}
+
+\begin{proposition}\label{prop:upper}
+For each certificate in Table~\ref{tab:certs}, let $\xi_V, \xi_W > 0$ be the unique positive real fixed points of the fractional linear transformations $V$ and $W$, and set $\xi = Q(\xi_V)$. Then $\xi$ is $\SL_2(\mathbb{Z})$-equivalent to $\xi_V$, $p\xi = U^{-1}(\xi_W)$ is $\SL_2(\mathbb{Z})$-equivalent to $\xi_W$, and consequently
+\[
+  \lambda_p(\xi) = \max\{\lambda(\xi_V), \lambda(\xi_W)\} =
+  \begin{cases}
+    \sqrt{9828221}/953 & \text{for } p = 25357, \\
+    \sqrt{21394325}/1523 & \text{for } p = 27827, 43613.
+  \end{cases}
+\]
+\end{proposition}
+\begin{proof}
+Since $V, W \in \SL_2(\mathbb{Z}_{\ge 0})$ each contain both $L$ and $R$, they are hyperbolic with positive entries and positive traces, so each fixes a unique positive quadratic irrational ($\xi_V$ and $\xi_W$, respectively). Because $M_0 \in M_2(\mathbb{Z}_{\ge 0})$ has $\det M_0 = p > 0$, it maps $\mathbb{R}_{>0}$ into itself. The identity $M_0 V = W M_0$ implies $W(M_0(\xi_V)) = M_0(V(\xi_V)) = M_0(\xi_V)$, so $M_0(\xi_V) = \xi_W$ by uniqueness of the positive fixed point. Substituting $M_0 = U \operatorname{diag}(p, 1) Q$ yields $U(p \cdot Q(\xi_V)) = \xi_W$, hence $p\xi = U^{-1}(\xi_W)$ for $\xi = Q(\xi_V)$. Since $Q, U^{-1} \in \SL_2(\mathbb{Z})$, invariance of $\lambda(\cdot)$ under $\mathrm{GL}_2(\mathbb{Z})$ gives $\lambda(\xi) = \lambda(\xi_V)$ and $\lambda(p\xi) = \lambda(\xi_W)$.
+\end{proof}
+
+Explicitly, applying Proposition~\ref{prop:upper} to Table~\ref{tab:certs} yields the concrete witnesses:
+\begin{align*}
+  p = 25357:\quad
+    &\xi = \frac{9105091 + \sqrt{9828221}}{43404540466}
+         = [0, 4765, 2, \overline{2, 1, 2, 2, 1, 1, 2, 2, 1, 2, 1, 1}], \\
+    &25357\xi = [5, 3, 8, \overline{1, 2, 2, 1, 1, 2, 1, 2, 2, 1, 2, 1}]; \\[3pt]
+  p = 27827:\quad
+    &\xi = \frac{17563537 + 5\sqrt{855773}}{101273082914}
+         = [0, 5764, 1, 1, \overline{2, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2}], \\
+    &27827\xi = [4, 1, 4, 1, 3, 1, \overline{2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 2}]; \\[3pt]
+  p = 43613:\quad
+    &\xi = \frac{50596155 + 5\sqrt{855773}}{839334714554}
+         = [0, 16587, 2, \overline{1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1}], \\
+    &43613\xi = [2, 1, 1, 1, 2, 3, 3, \overline{1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1}].
+\end{align*}
+In each case, the periodic part of $\xi$ is a cyclic shift of $A_i$ and the periodic part of $p\xi$ is a cyclic shift of $B_i$, matching Table~\ref{tab:values}.
+
+\section{Exact Global Minimality via Algorithm~21}\label{sec:global}
+
+Proposition~\ref{prop:upper} shows that $\min \Lcal_p \le \alpha$ for each of the three primes, where $\alpha_1 = \sqrt{9828221}/953$ and $\alpha_2 = \sqrt{21394325}/1523$. To prove that $\alpha = \min \Lcal_p$ and to classify \emph{all} minimizers (thereby establishing Theorem~\ref{thm:main}), we execute Algorithm~21 of~\cite{DDOW25} using exclusively exact integer and rational arithmetic (no floating point) in the standalone Python~3 script \texttt{check.py}. We briefly audit the three correctness ingredients of this implementation:
+
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
+  \item \textbf{Complete enumeration of doubly-balanced matrices.} A doubly-balanced matrix $M = \bigl(\begin{smallmatrix}a & b \\ c & d\end{smallmatrix}\bigr)$ of determinant $p$ satisfies $a > b \ge 0$, $d > c \ge 0$, $a > c$, $d > b$. Setting $u = a - b \ge 1$ and $v = d - c \ge 1$, the determinant reads $uv + bv + cu = p$, so $\gcd(u, v) \mid p$ and $uv \le p$. Since $p$ is prime and $p^2 > p$, we must have $\gcd(u, v) = 1$. Solving $(b-c)v + c(u+v) = p - uv$ modulo $u+v$ uniquely determines $s = b - c \in (-u, v)$ (since $a > c \iff s > -u$ and $d > b \iff s < v$) and hence $c, b \ge 0$. The script asserts that exactly $p$ distinct doubly-balanced matrices are produced.
+
+  \item \textbf{Soundness of the max-run-$2$ pruning.} We restrict to transducer edges whose input and output words contain no run of length $\ge 3$, and lift to the state graph tracking the trailing letter and run length $(1\text{ or }2)$ on both sides, rejecting transitions that merge into a run $\ge 3$ and iteratively deleting vertices of in-degree or out-degree~$0$. For any irrational whose continued fraction contains infinitely many partial quotients $\ge 3$, either some partial quotient is $\ge 4$ infinitely often (giving $\lambda \ge 4$), or all partial quotients eventually lie in $\{1,2,3\}$; in the latter case every tail eventually satisfies $[0; c_1, c_2, \dots] > [0; 3, 1] = \frac{1}{4}$, so at the infinitely many partial quotients equal to $3$ we obtain $\lambda \ge 3 + \frac{1}{4} + \frac{1}{4} = \frac{7}{2}$. Since $\alpha_1 < 3.29 < \frac{7}{2}$ and $\alpha_2 < 3.04 < \frac{7}{2}$, every infinite walk with $\lambda_p(\xi) < \frac{7}{2}$ eventually remains in the pruned alive state graph.
+
+  \item \textbf{Exact truncation lower bound.} Given a finite run sequence $(a_0, \dots, a_k)$ occurring as a factor of an infinite continued fraction, let $0 \le i \le k$, set $\ell_{\mathrm{start}} = i \bmod 2$, and set $r_{\mathrm{end}} = k - ((k-i)\bmod 2) + 1$. Then the prefix $(a_{i-1}, \dots, a_{\ell_{\mathrm{start}}})$ and suffix $(a_{i+1}, \dots, a_{r_{\mathrm{end}}-1})$ each have \emph{even} length. Since a finite continued fraction $[0; c_1, \dots, c_{2r}]$ is strictly increasing in the final term $c_{2r}$ and strictly less than any infinite continuation $[0; c_1, \dots, c_{2r} + \theta]$ ($\theta \in (0,1)$), and boundary runs $a_0, a_k$ can only lengthen upon concatenation, the exact rational value
+  \[
+    a_i + [0; a_{i-1}, \dots, a_{\ell_{\mathrm{start}}}] + [0; a_{i+1}, \dots, a_{r_{\mathrm{end}}-1}]
+  \]
+  is a valid lower bound on $\lambda(\xi)$ for every completion. We compare its square exactly against $\alpha^2 = D / C^2$ using arbitrary-precision integers.
+\end{enumerate}
+
+At step $k$, Algorithm~21 keeps all paths whose input and output words satisfy $\underline{\lambda} \le \alpha$ and records $\beta' = \min \underline{\lambda}$ over all pruned $\alpha$-bad paths (whose length-$(k-1)$ prefix and suffix were both $\alpha$-good). When there exist integers $t \ge 1$ and $m = k - 2t - 1 \ge 1$ such that every middle segment $P[t : t+m]$ of a surviving length-$k$ path $P$ uniquely determines the next edge $P[t+m]$, Theorem~23 of~\cite{DDOW25} implies that every infinite walk with $\lambda_p(\xi) < \beta'$ is eventually periodic on one of the finitely many cycles induced by this deterministic transition map. Table~\ref{tab:alg21} gives the exact output of \texttt{check.py}. The floating-point C scanner \texttt{r3\_raney\_minlp.c} follows nearly the same Algorithm~21 procedure; it terminates at different depths for $p = 25357$ ($k = 56$, $(m,t) = (19,18)$) and $p = 43613$ ($k = 27$, $(m,t) = (8,9)$), and at the same depth for $p = 27827$ ($k = 11$, $(m,t) = (4,3)$), agreeing on the minimal value and all $8$ surviving optimal cycles in every case.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}rrrrcccl@{}}
+\toprule
+$p$ & Edges & Alive $(|V|,|E|)$ & Stop $k\;(m,t)$ & Cycles & Uniq. & $\min \Lcal_p^2$ & Isolation bound $\beta$ \\
+\midrule
+$25357$ & $42468$ & $(3582, 3930)$ & $46\;(7,19)$ & $8$ & $2$ & $9828221/908209$ & $1407613/427896 \approx 3.289614766205$ \\
+$27827$ & $46690$ & $(6240, 6766)$ & $11\;(4,3)$  & $8$ & $2$ & $21394325/2319529$ & $705/232 \approx 3.038793103448$ \\
+$43613$ & $73092$ & $(7364, 7996)$ & $21\;(2,9)$  & $8$ & $2$ & $21394325/2319529$ & $86191/28380 \approx 3.037033121917$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact zero-float Algorithm~21 verification results from \texttt{check.py}. In each case all $8$ surviving cycles attain $\min \Lcal_p$ exactly: $4$ pair $(A_i, B_i)$ and $4$ pair $(B_i, A_i)$. Runtime: $9.28\,$s ($25357$), $1.85\,$s ($27827$), and $3.45\,$s ($43613$).}
+\label{tab:alg21}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each $p \in \{25357, 27827, 43613\}$, the exact Algorithm~21 execution in Table~\ref{tab:alg21} terminates with $\min \Lcal_p = \alpha_i$ (isolated below $\beta > \alpha_i$) and exactly $8$ surviving optimal cycles: four with periodic continued fractions $(A_i, B_i)$ (for $\xi, p\xi$ respectively) and four with $(B_i, A_i)$. Since $A_i$ and $B_i$ are neither cyclically equal nor mutual reversals (Table~\ref{tab:values} and Lean theorems \texttt{not\_equiv\_up\_to\_rev}), and since $\lambda(A_i) \neq \lambda(B_i)$, all three assertions of Conjecture~\ref{conj:29} fail at each prime.
+\end{proof}
+
+\begin{remark}
+Scanning all primes $p \in [2001, 60000]$ not covered by Corollary~27 of~\cite{DDOW25} ($267$ primes in $[2001,20000]$ and $546$ in $[20001,60000]$) using the floating-point C scanner \texttt{r3\_raney\_minlp.c} found precisely these three counterexamples. Although $p = 9173$ hit the initial cutoff $k = 80$, re-running it with a higher depth limit (\texttt{r3\_raney\_k400}) resolves it cleanly at $k = 92$, $(m,t) = (45,23)$: it yields $4$ optimal cycles with a single pair of mutually reversed period-$90$ continued fractions and exact equality $\lambda(\xi) = \lambda(9173\xi) \approx 3.325140444022$ (verified in exact integer arithmetic), so it is \emph{not} a counterexample. Thus $p = 25357$ is the smallest counterexample among the primes covered by our scan (noting that the broad scan itself uses floating-point arithmetic; only the three counterexamples are verified in zero-float arithmetic by \texttt{check.py}). Above $25357$, four primes ($p = 35677, 47947, 48413, 57947$) did not terminate at the fixed cutoff $k = 120$ of our initial C scan (and a re-run of $47947$ did not finish past $k = 160$); independent review reports clearing $47947$, $48413$, and $57947$ as non-counterexamples, leaving only $35677$ unresolved in $[2001, 60000]$. Notably, $p = 27827$ and $p = 43613$ share the exact same optimal pair $(A_2, B_2)$, suggesting that infinitely many primes may violate Conjecture~\ref{conj:29}, though proving this lies outside the scope of this note.
+\end{remark}
+
+\section{Arithmetic Certificate Verification in Lean~4}\label{sec:lean}
+
+The self-contained Lean~4.37.1 file \texttt{RaneyConj29.lean} (zero Mathlib, zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms, zero \texttt{unsafe}, zero \texttt{partial}, zero \texttt{native\_decide}) kernel-verifies the arithmetic certificates for $p = 25357$ and $p = 27827$:
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{2pt}
+  \item General $2 \times 2$ integer matrix algebra (including \texttt{mul\_assoc}, \texttt{det\_mul}, \texttt{det\_lrMat}, and \texttt{det\_cfMat}), cyclic-shift invariance theorems (\texttt{c\_rotate\_eq\_suff\_pref} and \texttt{disc\_cfMat\_rotate}), and a sound trial-division primality checker (\texttt{isPrimeBool\_sound}).
+  \item For both $p = 25357$ and $p = 27827$: primality of $p$, $\det M_0 = p$, $\det U = \det Q = 1$, $U \operatorname{diag}(p, 1) Q = M_0$, $M_0 V = W M_0$, exact run-length correspondence between $V, W$ and $A_i, B_i$, exact traces, discriminants, and prime factorizations, the complete lists of cyclic denominators $C_j$, exact minima $C_{\min}$, exact reduced $\lambda^2$ inequalities ($9828221/955^2 < 9828221/953^2$ and $855773/305^2 < 21394325/1523^2$) and ratios, and non-equivalence of $A_i, B_i$ under cyclic shift and reversal.
+\end{itemize}
+\noindent\textbf{Scope note.} This Lean file verifies arithmetic facts only. It does \emph{not} define the Lagrange number $\lambda(\xi)$, state Conjecture~29, prove global minimality ($\min \Lcal_p = \lambda_p(\xi)$) or the isolation bound $\beta$, or cover the third prime $p = 43613$. Accordingly, the disproof is \emph{not} a standalone Lean proof: it depends on the exact zero-float Algorithm~21 verification in \texttt{check.py} together with the Lean arithmetic certificates. (The companion floating-point C scanner \texttt{r3\_raney\_minlp.c} follows nearly the same Algorithm~21 procedure and agrees on the minimal value and surviving cycles for all three primes.)
+
+\smallskip
+\begin{samepage}
+\noindent Verbatim output of \texttt{lean RaneyConj29.lean} (Lean~4.37.1, 772 lines, exit code~$0$, $3.01\,$s wall time, zero errors, zero warnings):
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framesep=4pt,rulecolor=\color{codeframe},
+  fillcolor=\color{codebg},breaklines=true,breakanywhere=true]
+'RaneyConj29.Mat2.mul_assoc' depends on axioms: [propext]
+'RaneyConj29.Mat2.det_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.Mat2.det_lrMat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.Mat2.det_cfMat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.Mat2.c_rotate_eq_suff_pref' depends on axioms: [propext]
+'RaneyConj29.Mat2.disc_cfMat_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.isPrimeBool_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.P25357.prime_25357' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.P25357.certificate_25357' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.P25357.lagrange_sq_V_lt_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.P25357.lagrange_sq_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.P25357.not_equiv_up_to_rev' depends on axioms: [propext, Quot.sound]
+'RaneyConj29.P27827.prime_27827' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.P27827.certificate_27827' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.P27827.lagrange_sq_W_lt_V' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.P27827.lagrange_sq_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RaneyConj29.P27827.not_equiv_up_to_rev' depends on axioms: [propext, Quot.sound]
+\end{Verbatim}
+All listed theorems depend solely on Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+\end{samepage}
+
+\section*{Acknowledgments}
+This note was prepared with AI assistance for literature screening, computational search, exact script implementation, Lean~4 certificate formalization, and manuscript drafting. The arithmetic certificates in \texttt{RaneyConj29.lean} were kernel-checked by Lean~4.37.1, and the Algorithm~21 runs for the three counterexamples were executed with exact integer/rational arithmetic in \texttt{check.py} (and cross-checked on minimum and surviving cycles by the floating-point scanner \texttt{r3\_raney\_minlp.c}). Our prior-art check consisted of targeted web searches and GitHub registry searches, which found no earlier counterexample to Conjecture~29, though this should not be taken as an exhaustive survey of the literature.
+
+\begin{thebibliography}{9}
+\bibitem{CusickFlahive}
+T.~W. Cusick and M.~E. Flahive, \emph{The Markoff and Lagrange Spectra}, Mathematical Surveys and Monographs, vol.~30, American Mathematical Society, Providence, RI, 1989.
+
+\bibitem{DDOW25}
+B.~Dong, S.~Dupont, E.~M. O'Dorney, and W.~T. Waitkus, \emph{Raney transducers and the lowest point of the $n$-Lagrange spectrum}, Integers \textbf{25} (2025), Paper~A47, 30~pp., DOI: \href{https://doi.org/10.5281/zenodo.15536301}{10.5281/zenodo.15536301} (\href{https://math.colgate.edu/~integers/z47/z47.pdf}{z47.pdf}; preprint \href{https://arxiv.org/abs/2409.15480}{arXiv:2409.15480v1}, 23~Sep~2024).
+
+\bibitem{Raney73}
+G.~N. Raney, \emph{On continued fractions and finite automata}, Math.\ Ann.\ \textbf{206} (1973), 265--283.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Complete Lean~4.37.1 Certificate File (\texttt{RaneyConj29.lean})}\label{app:lean}
+
+\VerbatimInput[fontsize=\scriptsize,numbers=left,numbersep=6pt,
+  frame=single,framesep=4pt,rulecolor=\color{codeframe},
+  fillcolor=\color{codebg},breaklines=true,breakanywhere=true]{../lean/RaneyConj29.lean}
+
+\end{document}

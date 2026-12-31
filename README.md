@@ -19,6 +19,7 @@ This settles the $K_{2,3}$ case of [Erdős problem #811](problems/erdos/811/). T
 | Problem | Result | Status |
 | --- | --- | --- |
 | [Erdős #811](problems/erdos/811/) | [Rainbow $K_{2,3}$ in balanced six-colourings](problems/erdos/811/results/rainbow-k23/) | Lean verified · Draft |
+| [Lowest point of the $p$-Lagrange spectrum](problems/lagrange-spectrum/p-lagrange-minimum/) | [Counterexamples to Conjecture 29](problems/lagrange-spectrum/p-lagrange-minimum/results/conjecture-29-counterexamples/) | Exact computation · Draft |
 
 [Citation](CITATION.cff) · [Contributing](CONTRIBUTING.md)
 
