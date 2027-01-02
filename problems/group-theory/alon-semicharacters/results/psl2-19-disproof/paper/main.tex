@@ -1,0 +1,269 @@
+\documentclass[11pt]{article}
+
+\usepackage{fontspec}
+\setmonofont[Scale=0.76]{Menlo}
+\usepackage[margin=0.95in,headheight=22pt,headsep=10pt,footskip=22pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{fvextra}
+\usepackage{newunicodechar}
+\newunicodechar{∣}{\ensuremath{\mid}}
+\newunicodechar{∤}{\ensuremath{\nmid}}
+\newunicodechar{𝔽}{\ensuremath{\mathbb{F}}}
+\newunicodechar{⊢}{\ensuremath{\vdash}}
+\usepackage[compact]{titlesec}
+
+\definecolor{ink}{RGB}{24,62,90}
+\definecolor{codebg}{RGB}{247,249,251}
+\definecolor{codeframe}{RGB}{210,220,228}
+
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdfauthor={Benjamin Friedman},
+  pdftitle={Disproof of Gil Alon's Semicharacter Conjecture via PSL(2, 19)}]{hyperref}
+
+\titlespacing*{\section}{0pt}{0.75em}{0.25em}
+\titlespacing*{\subsection}{0pt}{0.55em}{0.2em}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.5em}{}
+
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par
+  \pushQED{\qed}%
+  \normalfont \topsep3pt\@plus2pt\relax
+  \trivlist
+  \item[\hskip\labelsep\itshape #1\@addpunct{.}]\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}B.~Friedman}
+\fancyhead[R]{\small\color{ink}Disproof of Alon's semicharacter conjecture via $\mathrm{PSL}(2,19)$}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ink}\leaders\hrule height \headrulewidth\hfill}}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\theoremstyle{plain}
+\newtheoremstyle{compact}{5pt}{5pt}{\itshape}{}{\bfseries}{.}{0.5em}{}
+\theoremstyle{compact}
+\newtheorem{theorem}{Theorem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheoremstyle{compactrem}{5pt}{5pt}{\normalfont}{}{\itshape}{.}{0.5em}{}
+\theoremstyle{compactrem}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{firstpage}%
+  \begin{center}
+    {\color{ink}\hrule height 1.2pt}\vspace{0.55em}
+    {\Large\bfseries\color{ink} \@title\par}\vspace{0.45em}
+    {\normalsize \@author\par}\vspace{0.15em}
+    {\small\color{black!70} \@date\par}\vspace{0.5em}
+    {\color{ink}\hrule height 0.5pt}
+  \end{center}
+  \vspace{0.15em}
+}
+\makeatother
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{4.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\intextsep}{6pt plus 2pt minus 2pt}%
+}
+\linespread{0.97}
+
+\title{Disproof of Gil Alon's Semicharacter Conjecture\\ via $\mathrm{PSL}(2,19)$}
+\author{Benjamin Friedman}
+\date{2 January 2027}
+
+\begin{document}
+\maketitle
+
+\vspace{-0.1em}
+\begin{quote}\small
+\noindent\textbf{Abstract.}\enspace
+Gil Alon (\emph{Comm.\ Algebra} \textbf{43}(5) (2015), 1771--1783; \href{https://arxiv.org/abs/1112.6125}{arXiv:1112.6125v4}) defined a \emph{semicharacter} of a finite group $G$ to be a map $f : G \to \C^*$ satisfying $f(ab) = f(a)f(b)$ whenever $ab = ba$, and conjectured that the order of the finite abelian group $\widehat{G}$ of all semicharacters is always divisible by $|G|$. We disprove this conjecture---and its simple-group subquestion---using the finite simple group $G = \PSL(2,19)$ of order $3420 = 2^2 \cdot 3^2 \cdot 5 \cdot 19$. In fact, we prove that $\widehat{\PSL(2,19)}$ has \emph{no} nontrivial $2$-torsion element, so $|\widehat{\PSL(2,19)}| = 3^{380}\cdot 5^{171}\cdot 19^{20}$ is odd. The argument is entirely elementary: it reduces to showing that the $285 \times 171$ binary incidence matrix of Klein four-subgroups on the $171$ involutions of $\PSL(2,19)$ has full $\F_2$-rank $171$. We also record the same $2$-torsion collapse in $\PSL(2,q)$ for $q = 27, 29, 37, 43, 53, 59, 61, 67$, making $\PSL(2,19)$ the smallest counterexample among $\PSL(2,q)$. The full proof that $\PSL(2,19)$ admits no nontrivial $2$-torsion semicharacter is kernel-verified in standalone Lean~4.37.1 (Appendix~\ref{app:lean}), and independently cross-checked in Python~3 via matrix and permutation models.
+
+\smallskip
+\noindent\textbf{Keywords:} semicharacters, commuting homomorphisms, finite simple groups, $\PSL(2,19)$, Lean~4.
+\end{quote}
+\vspace{-0.1em}
+
+\section{Introduction}
+
+Let $G$ be a finite group. Following Alon~\cite{Alon15}, a \emph{linear semicharacter} (or simply \emph{semicharacter}) on $G$ is a function $f : G \to \C^*$ such that
+\[
+  f(ab) = f(a)f(b) \qquad \text{for all } a, b \in G \text{ with } ab = ba,
+\]
+equivalently a map whose restriction to every abelian subgroup of $G$ is a character. Under pointwise multiplication, the set of semicharacters forms a finite abelian group $\widehat{G}$ (Alon~\cite[Lemma~2.3]{Alon15}). For abelian $G$, one has $\widehat{G} \cong G$. Alon proved that $|\widehat{G}|$ is divisible by $|G|$ for symmetric groups $S_n$, alternating groups $A_n$, general linear groups $\GL(2,q)$, and unitriangular groups $U(n,q)$ when $n \le \operatorname{char}(\F_q)$, and checked all groups of order at most $255$ by computer. He proposed the following conjecture (and explicitly asked whether it holds for all finite simple groups~\cite[Section~1]{Alon15}).
+
+\begin{conjecture}[{\cite[Conjecture~1.1]{Alon15}}]\label{conj:alon}
+For any finite group $G$, $|\widehat{G}|$ is divisible by $|G|$.
+\end{conjecture}
+
+Subsequent positive results established divisibility for all finite groups of nilpotency class at most $2$ and related $p$-group families~\cite{Okay15,Eriksson26}. Here we show that Conjecture~\ref{conj:alon} fails dramatically for finite simple groups.
+
+\begin{theorem}\label{thm:main}
+The finite simple group $G = \PSL(2,19)$ of order $3420 = 2^2 \cdot 3^2 \cdot 5 \cdot 19$ has no nontrivial $2$-torsion semicharacter: if $f \in \widehat{G}$ satisfies $f^2 = 1$, then $f \equiv 1$. Consequently, $|\widehat{G}|$ is odd, and hence $|G| \nmid |\widehat{G}|$. In fact,
+\[
+  |\widehat{\PSL(2,19)}| = 3^{380} \cdot 5^{171} \cdot 19^{20}.
+\]
+In particular, both Conjecture~\ref{conj:alon} and Alon's simple-group subquestion are false.
+\end{theorem}
+
+Note that $\GL(2,19)$ satisfies Conjecture~\ref{conj:alon} by~\cite[Theorem~6.9]{Alon15}, so passing to the simple subquotient $\PSL(2,19)$ destroys the $2$-primary part of $\widehat{G}$ completely.
+
+\section{Elementary Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Let $G = \PSL(2,19) = \SL(2,19)/\{\pm I\}$, of order
+\[
+  |G| = \frac{19(19^2 - 1)}{2} = 3420 = 2^2 \cdot 3^2 \cdot 5 \cdot 19.
+\]
+We prove first that $\widehat{G}[2] = \{1\}$ in a completely self-contained way, without invoking Sylow reduction (\cite[Lemma~2.6]{Alon15}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $f \in \widehat{G}$ satisfy $f(g)^2 = 1$ for all $g \in G$. Write $f(g) = (-1)^{x(g)}$ with $x(g) \in \F_2$. Since powers of a single element commute, $f(1) = f(1)^2$ forces $f(1) = 1$, and induction gives $f(g^k) = f(g)^k$, i.e., $x(g^k) = k x(g)$ in $\F_2$ for all $g \in G$ and $k \ge 0$. In particular:
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{2pt}
+  \item If $g$ has odd order $k$, then $x(g) = k x(g) = x(g^k) = x(1) = 0$.
+  \item If $g$ has order $10$, then $g^5$ and $g^6$ commute with $g^5 g^6 = g^{11} = g$, where $\ord(g^5) = 2$ and $\ord(g^6) = 5$ (odd). Hence $x(g) = x(g^5) + x(g^6) = x(g^5)$.
+\end{enumerate}
+
+Every matrix $A \in \SL(2,19)$ satisfies its Cayley--Hamilton relation $A^2 = (\tr A) A - I$, so the order of the image of $A$ in $G = \PSL(2,19)$ depends only on $t = \tr(A) \in \F_{19}$. Checking all $19$ traces shows that every element of $G$ has order in $\{1, 2, 3, 5, 9, 10, 19\}$, with full order distribution
+\[
+  \{1 : 1,\quad 2 : 171,\quad 3 : 380,\quad 5 : 684,\quad 9 : 1140,\quad 10 : 684,\quad 19 : 360\}.
+\]
+By (1) and (2), $f$ is identically $1$ on all elements of odd order, and on order-$10$ elements satisfies $x(g) = x(g^5)$ where $g^5$ is an involution. Thus $x$ vanishes identically on $G$ if and only if $x(t) = 0$ for all $171$ involutions $t \in G$.
+
+The involutions of $G$ are the images of traceless matrices $A \in \SL(2,19)$ (since $A^2 = -I$ iff $\tr A = 0$ for $A \neq \pm I$). There are $\frac{19 \cdot 18}{2} = 171$ such involutions, and two distinct involutions $A, B \in G$ commute precisely when $\tr(AB) = 0$ in $\F_{19}$, in which case $\{I, A, B, AB\} \le G$ is a Klein four-subgroup ($V_4$). Since $19 \equiv 3 \pmod{8}$, the Sylow $2$-subgroups of $G$ are isomorphic to $V_4$ with normalizer $A_4$, so there are exactly $\frac{3420}{12} = 285$ Klein four-subgroups (equivalently, each involution has centralizer $D_{20}$ and lies in $5$ such subgroups, giving $\frac{171 \cdot 5}{3} = 285$).
+
+Each Klein four-subgroup $\{I, a, b, c\}$ yields the relation $ab = c$ with $ab = ba$, hence
+\[
+  x(a) + x(b) + x(c) = 0 \quad \text{in } \F_2.
+\]
+Let $M \in \F_2^{285 \times 171}$ be the incidence matrix of these $285$ triples on the $171$ involutions, so that the restriction of $x$ to involutions lies in $\ker_{\F_2}(M)$. Selecting an explicit subset of $171$ triples gives a $171 \times 171$ submatrix $B$ of $M$ together with an explicit matrix $C \in \F_2^{171 \times 171}$ satisfying
+\[
+  C B = I_{171} \pmod{2}.
+\]
+(The explicit $171$ involutions, $171$ triples, and $171$ row bitmasks of $C$ are stored in \texttt{psl2\_19\_cert.txt} and embedded inside \texttt{AlonPSL2\_19.lean} in Appendix~\ref{app:lean}.) Hence $\rank_{\F_2}(M) = 171$, forcing $x(t) = 0$ for every involution $t$, and therefore $x(g) = 0$ (i.e., $f(g) = 1$) for all $g \in G$.
+
+Since $\widehat{G}$ is finite and has no element of order $2$, Cauchy's theorem implies $2 \nmid |\widehat{G}|$, so $|G| = 3420 \nmid |\widehat{G}|$.
+
+Finally, to compute the exact order $|\widehat{G}|$, we apply Alon's primary decomposition~\cite[Lemma~2.6]{Alon15}, $\widehat{G}[l^\infty] \cong \widehat{G[l^\infty]}$, for each prime $l \mid 3420$:
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{2pt}
+  \item $l = 2$: $|\widehat{G}[2^\infty]| = 1$, since $\widehat{G}[2] = \{1\}$.
+  \item $l = 3$: $G$ has $\frac{380}{2} = 190$ cyclic Sylow $3$-subgroups of order $9$ (each containing $2$ elements of order $3$, with trivial pairwise intersections since $190 \cdot 8 = 1520 = 380 + 1140$). Hence $\widehat{G}[3^\infty] \cong (\Z/9\Z)^{190}$, of order $3^{380}$.
+  \item $l = 5$: $G$ has $\frac{684}{4} = 171$ cyclic Sylow $5$-subgroups of order $5$, with trivial pairwise intersections, giving $\widehat{G}[5^\infty] \cong (\Z/5\Z)^{171}$, of order $5^{171}$.
+  \item $l = 19$: $G$ has $\frac{360}{18} = 20$ cyclic Sylow $19$-subgroups of order $19$, with trivial pairwise intersections, giving $\widehat{G}[19^\infty] \cong (\Z/19\Z)^{20}$, of order $19^{20}$.
+\end{itemize}
+Multiplying the primary components gives $|\widehat{\PSL(2,19)}| = 3^{380} \cdot 5^{171} \cdot 19^{20}$.
+\end{proof}
+
+\begin{remark}
+Because $|\widehat{G}| = 3^{380}\cdot 5^{171}\cdot 19^{20}$ is odd, the failure is not merely a missing factor of $2$: the entire $2$-primary part collapses to $\{1\}$.
+\end{remark}
+
+\section{Behavior Across \texorpdfstring{$\PSL(2,q)$ ($q \equiv \pm 3 \pmod{8}$)}{PSL(2,q) (q = +/-3 mod 8)}}\label{sec:family}
+
+The same mechanism applies to every $\PSL(2,q)$ with $q \equiv \pm 3 \pmod{8}$. For such $q$, the Sylow $2$-subgroups are isomorphic to $V_4$ with normalizer $A_4$, so there are $\frac{q(q^2-1)}{24}$ Klein four-subgroups and $\frac{q(q-1)}{2}$ involutions (if $q \equiv 3 \pmod{8}$) or $\frac{q(q+1)}{2}$ involutions (if $q \equiv 5 \pmod{8}$). The number of $V_4$-equations exceeds the number of involutions precisely when $q \ge 19$ ($q \equiv 3 \pmod{8}$) or $q \ge 29$ ($q \equiv 5 \pmod{8}$). Table~\ref{tab:psl2} records our exact $\F_2$-rank computations across this family (and shows that $\PSL(2,19)$ is the smallest counterexample among $\PSL(2,q)$ with $q \equiv \pm 3 \pmod{8}$; other tested prime powers $q \not\equiv \pm 3 \pmod{8}$, namely $q = 7, 8, 9, 16, 17, 23, 25$, also pass).
+
+\begin{table}[!ht]
+\centering
+\small
+\begin{tabular}{@{}lcrrrrrl@{}}
+\toprule
+Group & $q \bmod 8$ & $|G|$ & \#inv. & \#$V_4$ & $\rank_{\F_2}(M)$ & $\dim_{\F_2}\widehat{G}[2]$ & Status \\
+\midrule
+$\PSL(2,5)$  & $5$ & $60$     & $15$   & $5$     & $5$    & $10$ & holds ($2^2 \mid 2^{10}$) \\
+$\PSL(2,11)$ & $3$ & $660$    & $55$   & $55$    & $45$   & $10$ & holds ($2^2 \mid 2^{10}$) \\
+$\PSL(2,13)$ & $5$ & $1092$   & $91$   & $91$    & $77$   & $14$ & holds ($2^2 \mid 2^{14}$) \\
+\addlinespace
+$\PSL(2,19)$ & $3$ & $3420$   & $171$  & $285$   & $171$  & $0$  & \textbf{counterexample} \\
+$\PSL(2,27)$ & $3$ & $9828$   & $351$  & $819$   & $351$  & $0$  & \textbf{counterexample} \\
+$\PSL(2,29)$ & $5$ & $12180$  & $435$  & $1015$  & $435$  & $0$  & \textbf{counterexample} \\
+$\PSL(2,37)$ & $5$ & $25308$  & $703$  & $2109$  & $703$  & $0$  & \textbf{counterexample} \\
+$\PSL(2,43)$ & $3$ & $39732$  & $903$  & $3311$  & $903$  & $0$  & \textbf{counterexample} \\
+$\PSL(2,53)$ & $5$ & $74412$  & $1431$ & $6201$  & $1431$ & $0$  & \textbf{counterexample} \\
+$\PSL(2,59)$ & $3$ & $102660$ & $1711$ & $8555$  & $1711$ & $0$  & \textbf{counterexample} \\
+$\PSL(2,61)$ & $5$ & $113460$ & $1891$ & $9455$  & $1891$ & $0$  & \textbf{counterexample} \\
+$\PSL(2,67)$ & $3$ & $150348$ & $2211$ & $12529$ & $2211$ & $0$  & \textbf{counterexample} \\
+\bottomrule
+\end{tabular}
+\caption{Exact $\F_2$-ranks of the Klein four-subgroup incidence matrix $M$ on involutions of $\PSL(2,q)$ for $q \equiv \pm 3 \pmod{8}$. Every tested case with $q \ge 19$ yields full rank ($\widehat{G}[2] = \{1\}$, hence $2 \nmid |\widehat{G}|$).}
+\label{tab:psl2}
+\end{table}
+
+\section{Independent Verification and Lean~4 Formalization}\label{sec:verify}
+
+\subsection{Python Verification}
+The standalone script \texttt{verify\_psl2\_19.py} verifies Theorem~\ref{thm:main} through four independent checks:
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{2pt}
+  \item \textbf{Matrix model} ($\SL(2,19)/\{\pm I\}$): checks $|G| = 3420$, the exact order distribution, $50{,}000$ random closure and associativity triples, $|C_G(t_0)| = 20$ ($D_{20}$), $5$ Klein four-subgroups per involution, and $\rank_{\F_2}(M) = 171$ with explicit inverse $C B = I_{171} \pmod{2}$.
+  \item \textbf{Direct-from-definition check (no Lemma~2.6):} forms the full binary linear system on all $3420$ elements ($855$ even-order elements, $855$ commuting unordered involution pairs, odd-order elements set to $0$, and order-$10$ elements linked by $g = g^5 g^6$) and verifies exact $\F_2$-rank $3420 / 3420$ (nullity~$0$).
+  \item \textbf{Permutation model} (M\"obius action on $\mathbb{P}^1(\F_{19})$): independently builds $\PSL(2,19)$ as a subgroup of $S_{20}$, verifies the identical order distribution, $171$ involutions, $285$ Klein four-subgroups, $5{,}000$ random homomorphism checks, and $\F_2$-rank $171 / 171$.
+  \item \textbf{Standalone certificate dump} (\texttt{psl2\_19\_cert.txt}): exports the $171$ involutions, $171$ triples, and $171$ inverse row bitmasks for independent re-checking.
+\end{enumerate}
+
+\subsection{Formal Verification in Lean~4.37.1}
+The standalone Lean~4.37.1 file \texttt{AlonPSL2\_19.lean} (Appendix~\ref{app:lean}; zero Mathlib, zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms, zero \texttt{unsafe}, zero \texttt{partial}, zero \texttt{native\_decide}) formalizes $\PSL(2,19)$ via canonical representatives of $\SL(2,19)/\{\pm I\}$, verifies the group axioms and exact order classification via the Cayley--Hamilton relation $A^2 = (\tr A)A - I$, checks all $171$ involutions, all $171$ commuting $V_4$ triples, and the $171 \times 171$ $\F_2$-inverse $C B = I_{171} \pmod{2}$, and proves that every $2$-torsion semicharacter on $\PSL(2,19)$ is trivial. Connecting triviality of $2$-torsion to $2 \nmid |\widehat{G}|$ uses Cauchy's theorem on the finite abelian group $\widehat{G}$ (and the exact Sylow $3,5,19$ product formula for $|\widehat{G}|$ is proved in Section~\ref{sec:proof}, not inside Lean).
+
+\smallskip
+\begin{samepage}
+\noindent Verbatim output of \texttt{lean AlonPSL2\_19.lean} (Lean~4.37.1, 1{,}729 lines, exit code~$0$, $6.72\,$s wall time, zero errors, zero warnings):
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framesep=4pt,rulecolor=\color{codeframe},
+  fillcolor=\color{codebg},breaklines=true,breakanywhere=true]
+'AlonPSL2_19.card_PSL2_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlonPSL2_19.nodup_allCanonSL2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlonPSL2_19.mem_allCanonSL2_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlonPSL2_19.no_nontrivial_two_torsion_semichar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlonPSL2_19.no_nontrivial_pm1_semichar' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{Verbatim}
+\end{samepage}
+
+\section*{Acknowledgments}
+This note was prepared with AI assistance for literature screening, computational search, script implementation, Lean~4 formalization, and manuscript drafting. All explicit certificates and scripts were re-verified independently, and the core $2$-torsion triviality theorem on $\PSL(2,19)$ was kernel-checked by Lean~4.37.1. Our prior-art check consisted of targeted web searches and GitHub API searches (covering \texttt{lefttosolve2/open-math-agents} and related AI-math registries, as well as the positive nilpotent/class-$2$ repository~\cite{Eriksson26}), which found no prior counterexample to Conjecture~\ref{conj:alon}, though this should not be taken as an exhaustive survey of the literature.
+
+\begin{thebibliography}{9}
+\bibitem{Alon15}
+G.~Alon, \emph{Semicharacters of groups}, Comm.\ Algebra \textbf{43}(5) (2015), 1771--1783 (preprint \href{https://arxiv.org/abs/1112.6125}{arXiv:1112.6125v4}, 2011/2013).
+
+\bibitem{Eriksson26}
+L.~Eriksson, \emph{alon-semicharacters-nilpotent}: structural realizations, rigidity of extraspecial groups, and Sylow reductions for Alon's semicharacter conjecture, GitHub repository, \href{https://github.com/lluiseriksson/alon-semicharacters-nilpotent}{github.com/lluiseriksson/alon-semicharacters-nilpotent}.
+
+\bibitem{Okay15}
+C.~Okay, \emph{Homotopy groups of abelian $p$-groups and commuting elements}, preprint \href{https://arxiv.org/abs/1404.3781}{arXiv:1404.3781} (2014/2015).
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Complete Lean~4.37.1 Proof (\texttt{AlonPSL2\_19.lean})}\label{app:lean}
+
+\VerbatimInput[fontsize=\scriptsize,numbers=left,numbersep=6pt,
+  frame=single,framesep=4pt,rulecolor=\color{codeframe},
+  fillcolor=\color{codebg},breaklines=true,breakanywhere=true]{lean/AlonPSL2_19.lean}
+
+\end{document}

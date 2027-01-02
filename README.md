@@ -19,6 +19,7 @@ This settles the $K_{2,3}$ case of [Erdős problem #811](problems/erdos/811/). T
 | Problem | Result | Status |
 | --- | --- | --- |
 | [Erdős #811](problems/erdos/811/) | [Rainbow $K_{2,3}$ in balanced six-colourings](problems/erdos/811/results/rainbow-k23/) | Lean verified · Draft |
+| [Alon's semicharacter conjecture](problems/group-theory/alon-semicharacters/) | [Disproof via $\mathrm{PSL}(2,19)$](problems/group-theory/alon-semicharacters/results/psl2-19-disproof/) | Lean verified · Draft |
 
 [Citation](CITATION.cff) · [Contributing](CONTRIBUTING.md)
 
